@@ -9,3 +9,8 @@ val Shapes = Shapes(
     medium = RoundedCornerShape(4.dp),
     large = RoundedCornerShape(0.dp)
 )
+
+// Custom shape for login
+val LoginBottomBoxShape = Shapes(
+    medium = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
+)

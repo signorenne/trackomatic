@@ -2,11 +2,16 @@ package com.n7labs.trackomatic.ui.theme
 
 import androidx.compose.material.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.n7labs.trackomatic.R
 
 // Set of Material typography styles to start with
+
+// val Terminess = FontFamily(Font(R.font.terminess))
+val Nova = FontFamily(Font(R.font.nova))
 val Typography = Typography(
     body1 = TextStyle(
         fontFamily = FontFamily.Default,
