@@ -1,3 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">TrackOMatic</string>
+    <string name="web_client_id" tools:ignore="TypographyDashes">140337565957-2q4vquki6ul7ahc5a59to2142nvteoko.apps.googleusercontent.com</string>
 </resources>

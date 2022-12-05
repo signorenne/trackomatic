@@ -10,12 +10,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.n7labs.trackomatic.R
-import com.n7labs.trackomatic.ui.theme.PrimaryColor
-import com.n7labs.trackomatic.ui.theme.TrackOMaticTheme
+import com.n7labs.trackomatic.ui.theme.ColorPalette
 
 @Composable
 fun GoogleButton(
@@ -23,31 +21,26 @@ fun GoogleButton(
 ) {
     Button(
         onClick = onClick,
-        colors = ButtonDefaults.buttonColors(backgroundColor = Color.White),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-        modifier = Modifier.padding(all = 16.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 20.dp)
+            .padding(horizontal = 20.dp),
+        colors = ButtonDefaults.buttonColors(Color.White),
+        contentPadding = PaddingValues(vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_google),
                 contentDescription = "ic_google",
                 tint = Color.Unspecified,
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(20.dp))
             Text(
                 text = "Continue with Google",
-                color = PrimaryColor,
-                fontSize = 16.sp
+                color = ColorPalette.Blue.medium,
+                fontSize = 14.sp
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GoogleButtonPreview() {
-    TrackOMaticTheme {
-        GoogleButton {}
     }
 }

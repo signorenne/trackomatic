@@ -12,16 +12,16 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val DarkColorPalette = darkColors(
-    primary = PrimaryColor,
-    primaryVariant = PrimaryColor,
-    secondary = PrimaryColor
+    primary = ColorPalette.Blue.medium,
+    primaryVariant = ColorPalette.Blue.medium,
+    secondary = ColorPalette.Blue.medium
 )
 
 private val LightColorPalette = lightColors(
-    primary = PrimaryColor,
-    primaryVariant = PrimaryColor,
-    secondary = PrimaryColor
-
+    primary = ColorPalette.Blue.medium,
+    primaryVariant = ColorPalette.Blue.medium,
+    secondary = ColorPalette.Blue.medium,
+    background = SystemBarColor,
     /* Other default colors to override
     background = Color.White,
     surface = Color.White,
@@ -47,8 +47,8 @@ fun TrackOMaticTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Compo
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colors.primary.toArgb()
-            window.navigationBarColor = colors.primary.toArgb()
+            window.statusBarColor = colors.background.toArgb()
+            window.navigationBarColor = colors.background.toArgb()
 
             WindowCompat.getInsetsController(window, view)
                 .isAppearanceLightStatusBars = darkTheme

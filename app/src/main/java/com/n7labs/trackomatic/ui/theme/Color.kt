@@ -2,10 +2,23 @@ package com.n7labs.trackomatic.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val PrimaryColor = Color(0xFF03A9F4)
-val SecondaryColor = Color(0xFF407BFF)
+val SystemBarColor = ColorPalette.Blue.medium
 
-val PurpleColor = Color(0xFFDB6BE4)
+object ColorPalette {
+    object Blue {
+        val light = Color(0xFF8ECAE6)
+        val medium = Color(0xFF219EBC)
+        val dark = Color(0xFF023047)
+    }
+    val yellow = Color(0xFFFFB703)
+    val orange = Color(0xFFFB8500)
+    val white = Color(0xFFF0F0FF)
+}
 
-val LightTextColor = Color(0xFF404755)
-val InvisibleTextColor = Color(0xFF9EA4AF)
+object TextPalette {
+    val ultralight = Color(0xFFDEE0E4)
+    val light = Color(0xFF9EA4AF)
+    val medium = Color(0xFF2D3036)
+    val dark = Color(0xFF1A1B1D)
+    val ultradark = Color(0xFF0C0C0C)
+}

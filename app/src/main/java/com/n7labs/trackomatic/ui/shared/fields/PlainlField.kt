@@ -1,21 +1,21 @@
 package com.n7labs.trackomatic.ui.shared.fields
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActionScope
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.n7labs.trackomatic.ui.shared.icons.FieldLeadingIcon
+import com.n7labs.trackomatic.ui.shared.text.FormTextErrorMessage
 import com.n7labs.trackomatic.ui.theme.*
 
 @Composable
@@ -23,13 +23,15 @@ fun PlainField(
     label: String = "",
     painter: Painter,
     keyboardType: KeyboardType = KeyboardType.Text,
-    imeAction: ImeAction = ImeAction.Next,
+    keyboardCapitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+    imeAction: ImeAction,
     errorMessage: String? = null,
     onTextChanged: (String) -> Unit,
     onNext: (KeyboardActionScope) -> Unit,
     onDone: (KeyboardActionScope) -> Unit
 ) {
     var text by remember { mutableStateOf("") }
+    val hasError = errorMessage != null
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -44,43 +46,49 @@ fun PlainField(
                 text = it
                 onTextChanged(it)
             },
-            label = { Text(text = label, color = InvisibleTextColor) },
-            keyboardOptions = KeyboardOptions(
+            label = { Text(text = label, color = TextPalette.light) },
+            keyboardOptions = KeyboardOptions.Default.copy(
+                capitalization = keyboardCapitalization,
+                autoCorrect = false,
                 keyboardType = keyboardType,
                 imeAction = imeAction
             ),
             keyboardActions = KeyboardActions(
                 onDone = onDone,
-                onNext = onNext
+                onNext = onNext,
             ),
             isError = errorMessage != null,
             singleLine = true,
             leadingIcon = {
-                IconButton(onClick = { text = "" }) {
-                    Icon(
-                        painter = painter,
-                        contentDescription = "trailing_field_icon",
-                        tint = PrimaryColor,
-                        modifier = Modifier.size(24.dp)
+                Row(
+                    modifier = Modifier.padding(start = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(
+                        onClick = { text = "" },
+                    ) {
+                        FieldLeadingIcon(
+                            painter = painter,
+                            hasError = hasError
+                        )
+                    }
+                    Spacer(modifier = Modifier
+                        .width(1.dp)
+                        .height(26.dp)
+                        .background(if (hasError) ColorPalette.orange else ColorPalette.Blue.medium)
                     )
+                    Spacer(modifier = Modifier.width(8.dp))
                 }
             },
             colors = TextFieldDefaults.outlinedTextFieldColors(
-                unfocusedBorderColor = PrimaryColor,
-                focusedBorderColor = SecondaryColor,
-                textColor = LightTextColor,
-                focusedLabelColor = PurpleColor
+                unfocusedBorderColor = ColorPalette.Blue.medium,
+                focusedBorderColor = ColorPalette.Blue.medium,
+                textColor = TextPalette.medium,
+                focusedLabelColor = ColorPalette.Blue.medium,
+                errorBorderColor = ColorPalette.orange,
+                errorCursorColor = ColorPalette.orange,
             )
         )
-        if (errorMessage != null) {
-            Text(
-                text = errorMessage,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 1.dp),
-                fontSize = 10.sp,
-                color = Color.Red
-            )
-        }
+        FormTextErrorMessage(msg = errorMessage)
     }
 }

@@ -8,16 +8,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.n7labs.trackomatic.R
 
-// Set of Material typography styles to start with
-
-// val Terminess = FontFamily(Font(R.font.terminess))
 val Nova = FontFamily(Font(R.font.nova))
+
 val Typography = Typography(
     body1 = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp
-    )
+    ),
     /* Other default text styles to override
     button = TextStyle(
         fontFamily = FontFamily.Default,

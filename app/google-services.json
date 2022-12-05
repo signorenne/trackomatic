@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "140337565957",
+    "project_id": "trackomatic",
+    "storage_bucket": "trackomatic.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:140337565957:android:f4378849e1e269e799276c",
+        "android_client_info": {
+          "package_name": "com.n7labs.trackomatic"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "140337565957-2q4vquki6ul7ahc5a59to2142nvteoko.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCiyr6e6yj6cGhiUG7s1jydeqR6ItdsNAM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "140337565957-2q4vquki6ul7ahc5a59to2142nvteoko.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
