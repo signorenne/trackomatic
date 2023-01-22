@@ -1,6 +1,6 @@
 package com.n7labs.trackomatic.ui.shared.icons
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

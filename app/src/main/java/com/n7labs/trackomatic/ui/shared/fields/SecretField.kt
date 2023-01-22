@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActionScope
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.*
+import androidx.compose.material.IconButton
+import androidx.compose.material.OutlinedTextField
+import androidx.compose.material.Text
+import androidx.compose.material.TextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,7 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.n7labs.trackomatic.ui.shared.icons.FieldLeadingIcon
 import com.n7labs.trackomatic.ui.shared.icons.FieldTrailingIcon
 import com.n7labs.trackomatic.ui.shared.text.FormTextErrorMessage
-import com.n7labs.trackomatic.ui.theme.*
+import com.n7labs.trackomatic.ui.theme.ColorPalette
+import com.n7labs.trackomatic.ui.theme.TextPalette
 
 
 @Composable
