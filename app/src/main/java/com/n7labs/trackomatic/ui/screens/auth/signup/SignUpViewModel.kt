@@ -11,22 +11,21 @@ import com.n7labs.trackomatic.domain.repository.CreateUserWithEmailAndPasswordRe
 import com.n7labs.trackomatic.domain.states.SignUpUIState
 import com.n7labs.trackomatic.domain.usecase.auth.CreateUserWithEmailAndPassword
 import com.n7labs.trackomatic.domain.usecase.validatable.*
-import com.n7labs.trackomatic.ui.screens.navigation.RouteNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class SignUpViewModel  @Inject constructor(
-    private val routeNavigator: RouteNavigator,
     private val createUserWithEmailAndPassword: CreateUserWithEmailAndPassword,
     private val validateUsername: ValidateUsername,
     private val validateEmail: ValidateEmail,
     private val validatePassword: ValidatePassword,
     private val validatePasswordCheck: ValidatePasswordCheck,
     private val validateTerms: ValidateTerms
-): ViewModel(), RouteNavigator by routeNavigator {
+): ViewModel() {
 
     var signUpResponse by mutableStateOf<CreateUserWithEmailAndPasswordResponse>(Response.Success(false))
         private set

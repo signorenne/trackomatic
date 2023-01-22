@@ -9,19 +9,19 @@ import com.n7labs.trackomatic.domain.events.VerifyUIEvent
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.domain.repository.SendEmailVerificationResponse
 import com.n7labs.trackomatic.domain.repository.SignOutResponse
-import com.n7labs.trackomatic.domain.usecase.auth.*
-import com.n7labs.trackomatic.ui.screens.navigation.RouteNavigator
+import com.n7labs.trackomatic.domain.usecase.auth.IsUserEmailVerified
+import com.n7labs.trackomatic.domain.usecase.auth.SendEmailVerification
+import com.n7labs.trackomatic.domain.usecase.auth.SignOut
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class VerifyViewModel @Inject constructor(
-    private val routeNavigator: RouteNavigator,
     private val isUserVerified: IsUserEmailVerified,
     private val sendEmailVerification: SendEmailVerification,
     private val signOut: SignOut
-): ViewModel(), RouteNavigator by routeNavigator {
+): ViewModel() {
 
     val isVerified get() = isUserVerified()
 

@@ -3,8 +3,11 @@ package com.n7labs.trackomatic.ui.screens.auth.signup
 import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
-import androidx.compose.runtime.*
+import androidx.compose.material.Card
+import androidx.compose.material.Surface
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -22,7 +25,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import coil.ImageLoader
 import coil.annotation.ExperimentalCoilApi
 import coil.compose.rememberAsyncImagePainter
@@ -32,38 +34,28 @@ import coil.request.ImageRequest
 import coil.size.Size
 import com.n7labs.trackomatic.R
 import com.n7labs.trackomatic.domain.events.SignUpUIEvent
-import com.n7labs.trackomatic.ui.screens.navigation.NavRoute
-import com.n7labs.trackomatic.ui.screens.auth.signin.SignInRoute
 import com.n7labs.trackomatic.ui.screens.auth.signup.components.SignUp
 import com.n7labs.trackomatic.ui.shared.buttons.FormCheckBox
 import com.n7labs.trackomatic.ui.shared.buttons.FormTextButton
 import com.n7labs.trackomatic.ui.shared.buttons.SubmitButton
 import com.n7labs.trackomatic.ui.shared.fields.PlainField
 import com.n7labs.trackomatic.ui.shared.fields.SecretField
-import com.n7labs.trackomatic.ui.theme.*
-
-object SignUpRoute : NavRoute<SignUpViewModel> {
-
-    override val route = "signup_route/"
-
-    @Composable
-    override fun viewModel(): SignUpViewModel = hiltViewModel()
-
-    @Composable
-    @ExperimentalCoilApi
-    override fun Content(viewModel: SignUpViewModel) = SignUpScreen(viewModel)
-}
+import com.n7labs.trackomatic.ui.theme.ColorPalette
+import com.n7labs.trackomatic.ui.theme.LoginBottomBoxShape
+import com.n7labs.trackomatic.ui.theme.Nova
+import com.n7labs.trackomatic.ui.theme.TrackOMaticTheme
 
 @Composable
 @ExperimentalCoilApi
 fun SignUpScreen(
-    viewModel: SignUpViewModel
+    viewModel: SignUpViewModel,
+    navToSignInScreen: () -> Unit
 ) {
 
     /**
      * Used to handle recomposition based on responses
      */
-    SignUp(viewModel = viewModel)
+    SignUp(viewModel = viewModel, navToSignInScreen = navToSignInScreen)
 
     /**
      * Beginning of composable UI
@@ -85,11 +77,12 @@ fun SignUpScreen(
             modifier = Modifier.fillMaxSize(),
             color = ColorPalette.Blue.medium
         ) {
-            Box (contentAlignment = Alignment.TopCenter)
-            {
+            Box(
+                contentAlignment = Alignment.TopCenter
+            ) {
                 Image(
-                    modifier = Modifier.size(320.dp),
-                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth(0.7f),
+                    contentScale = ContentScale.FillWidth,
                     painter = rememberAsyncImagePainter(
                         ImageRequest.Builder(LocalContext.current)
                             .data(data = R.drawable.signup_illustration_light)
@@ -103,7 +96,9 @@ fun SignUpScreen(
             Box (
                 contentAlignment = Alignment.BottomCenter
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Text(
                         text = "Create your account",
                         color = Color.White,
@@ -210,7 +205,7 @@ fun SignUpScreen(
                                 text = "Sign Up"
                             )
                             FormTextButton(
-                                onClick = { viewModel.navigateToRoute(SignInRoute.route) },
+                                onClick = { navToSignInScreen() },
                                 text = "Already have a profile? Sign In!",
                             )
                         }

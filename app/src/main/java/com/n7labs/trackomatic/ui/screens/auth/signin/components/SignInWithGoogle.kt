@@ -15,11 +15,13 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.n7labs.trackomatic.domain.events.SignInUIEvent
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.ui.screens.auth.signin.SignInViewModel
-import com.n7labs.trackomatic.ui.screens.home.HomeRoute
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 
 @Composable
-fun SignInWithGoogle(viewModel: SignInViewModel) {
+fun SignInWithGoogle(
+    viewModel: SignInViewModel,
+    navToVerifyScreen: () -> Unit,
+) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             try {
@@ -61,7 +63,7 @@ fun SignInWithGoogle(viewModel: SignInViewModel) {
                     Toast.LENGTH_LONG
                 ).show()
                 LaunchedEffect(response) {
-                    viewModel.navigateToRoute(HomeRoute.route)
+                    navToVerifyScreen()
                 }
             }
         }

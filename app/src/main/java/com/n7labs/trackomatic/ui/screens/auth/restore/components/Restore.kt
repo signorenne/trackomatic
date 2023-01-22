@@ -7,12 +7,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.ui.screens.auth.restore.RestoreViewModel
-import com.n7labs.trackomatic.ui.screens.auth.signin.SignInRoute
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 
 @Composable
 fun Restore(
-    viewModel: RestoreViewModel
+    viewModel: RestoreViewModel,
+    navToSignInScreen: () -> Unit,
 ) {
     when (val response = viewModel.restoreResponse) {
         is Response.Loading -> ProgressBar()
@@ -24,7 +24,7 @@ fun Restore(
                     Toast.LENGTH_LONG
                 ).show()
                 LaunchedEffect(key1 = response) {
-                    viewModel.navigateToRoute(SignInRoute.route)
+                    navToSignInScreen()
                 }
             }
         }

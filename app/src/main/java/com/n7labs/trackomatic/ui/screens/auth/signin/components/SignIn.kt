@@ -7,12 +7,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.ui.screens.auth.signin.SignInViewModel
-import com.n7labs.trackomatic.ui.screens.auth.verify.VerifyScreenRoute
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 
 @Composable
 fun SignIn(
-    viewModel: SignInViewModel
+    viewModel: SignInViewModel,
+    navToVerifyScreen: () -> Unit,
 ) {
     when (val response = viewModel.signInResponse) {
         is Response.Loading -> ProgressBar()
@@ -24,7 +24,7 @@ fun SignIn(
                     Toast.LENGTH_LONG
                 ).show()
                 LaunchedEffect(key1 = response) {
-                    viewModel.navigateToRoute(VerifyScreenRoute.route)
+                    navToVerifyScreen()
                 }
             }
         }

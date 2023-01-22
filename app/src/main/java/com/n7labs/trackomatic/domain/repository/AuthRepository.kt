@@ -14,12 +14,18 @@ typealias SignInWithEmailAndPasswordResponse = Response<Boolean>
 typealias CreateUserWithEmailAndPasswordResponse = Response<Boolean>
 typealias SendPasswordResetResponse = Response<Boolean>
 
+typealias SignOutResponse = Response<Boolean>
+typealias RevokeAccessResponse = Response<Boolean>
+typealias DeleteAccountResponse = Response<Boolean>
+typealias SendEmailVerificationResponse = Response<Boolean>
+
 /**
  * Must have functionality to provide a full authentication mechanism
  */
 interface AuthRepository {
 
     val isUserAuthenticatedInFireBase: Boolean
+    val isUserEmailVerifiedInFireBase: Boolean
 
     suspend fun fireOneTapSignInWithGoogle(): OneTapSignInResponse
 
@@ -41,5 +47,13 @@ interface AuthRepository {
     suspend fun fireSendPasswordResetEmail(
         email: String,
     ): SendPasswordResetResponse
+
+    suspend fun fireSignOut(): SignOutResponse
+
+    suspend fun fireRevokeAccess(): RevokeAccessResponse
+
+    suspend fun fireDeleteAccount(): DeleteAccountResponse
+
+    suspend fun fireSendEmailVerification(): SendEmailVerificationResponse
 
 }

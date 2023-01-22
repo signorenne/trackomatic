@@ -30,8 +30,6 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
     }
     kotlinOptions {
         jvmTarget = "1.8"
@@ -40,7 +38,7 @@ android {
         compose true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion "1.1.1"
+        kotlinCompilerExtensionVersion "1.4.0"
     }
     packagingOptions {
         resources {
@@ -73,14 +71,18 @@ dependencies {
      * Hilt
      */
     implementation "com.google.dagger:hilt-android:$hilt_version"
+    implementation 'androidx.lifecycle:lifecycle-service:2.5.1'
     kapt "com.google.dagger:hilt-android-compiler:$hilt_version"
     implementation "androidx.hilt:hilt-navigation-compose:$hilt_navigation_compose_version"
+
 
     /**
      * Maps + ComposeMaps
      */
     implementation "com.google.maps.android:maps-compose:$maps_compose_version"
     implementation "com.google.android.gms:play-services-maps:$play_services_maps_version"
+    implementation "com.google.android.gms:play-services-location:$play_services_location_version"
+    implementation "com.google.maps.android:android-maps-utils:$android_maps_utils_version"
 
     /**
      * Coil
@@ -95,6 +97,7 @@ dependencies {
     implementation platform("com.google.firebase:firebase-bom:$firebase_bom_version")
     implementation "com.google.firebase:firebase-auth-ktx"
     implementation "com.google.firebase:firebase-firestore-ktx"
+    implementation "com.google.firebase:firebase-storage-ktx"
 
     /**
      * Play Services
@@ -110,6 +113,13 @@ dependencies {
      *     Accompanist
      */
     implementation "com.google.accompanist:accompanist-navigation-animation:$accompanist_version"
+    implementation "com.google.accompanist:accompanist-systemuicontroller:$accompanist_version"
+    implementation "com.google.accompanist:accompanist-permissions:$accompanist_version"
+
+    /**
+     * Color Picker
+     */
+    implementation "com.github.skydoves:colorpicker-compose:1.0.1"
 
     testImplementation "junit:junit:4.13.2"
     androidTestImplementation "androidx.test.ext:junit:1.1.4"

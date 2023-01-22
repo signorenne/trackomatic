@@ -5,13 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.n7labs.trackomatic.domain.model.Response
-import com.n7labs.trackomatic.ui.screens.auth.signin.SignInRoute
 import com.n7labs.trackomatic.ui.screens.auth.verify.VerifyViewModel
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 
 @Composable
 fun SignOut(
-    viewModel: VerifyViewModel
+    viewModel: VerifyViewModel,
+    navToSignInScreen: () -> Unit
 ) {
     when (val response = viewModel.signOutResponse) {
         is Response.Loading -> ProgressBar()
@@ -23,7 +23,7 @@ fun SignOut(
                     Toast.LENGTH_LONG
                 ).show()
                 LaunchedEffect(key1 = viewModel.signOutResponse) {
-                    viewModel.navigateToRoute(SignInRoute.route)
+                    navToSignInScreen()
                 }
             }
         }

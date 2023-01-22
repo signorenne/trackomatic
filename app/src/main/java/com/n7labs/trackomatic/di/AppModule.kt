@@ -18,8 +18,13 @@ import com.n7labs.trackomatic.core.Constants.SIGN_IN_REQUEST
 import com.n7labs.trackomatic.core.Constants.SIGN_UP_REQUEST
 import com.n7labs.trackomatic.data.repository.MyAuthRepository
 import com.n7labs.trackomatic.data.repository.MyProfileRepository
+import com.n7labs.trackomatic.data.repository.MySessionRepository
+import com.n7labs.trackomatic.data.repository.MySettingsRepository
+import com.n7labs.trackomatic.domain.adapters.FirestoreAdapter
 import com.n7labs.trackomatic.domain.repository.AuthRepository
 import com.n7labs.trackomatic.domain.repository.ProfileRepository
+import com.n7labs.trackomatic.domain.repository.SessionRepository
+import com.n7labs.trackomatic.domain.repository.SettingsRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -88,29 +93,57 @@ class AppModule {
     fun provideAuthRepository(
         auth: FirebaseAuth,
         oneTapClient: SignInClient,
+        signInClient: GoogleSignInClient,
         @Named(SIGN_IN_REQUEST)
         signInRequest: BeginSignInRequest,
         @Named(SIGN_UP_REQUEST)
         signUpRequest: BeginSignInRequest,
-        firestore: FirebaseFirestore
+        firestore: FirebaseFirestore,
+        adapter: FirestoreAdapter
     ): AuthRepository = MyAuthRepository(
         auth = auth,
         oneTapClient = oneTapClient,
+        signInClient = signInClient,
         signInRequest = signInRequest,
         signUpRequest = signUpRequest,
-        firestore = firestore
+        firestore = firestore,
+        adapter = adapter
+    )
+
+    @Provides
+    fun provideFirestoreAdapter(): FirestoreAdapter = FirestoreAdapter()
+
+    @Provides
+    fun provideSessionRepository(
+        auth: FirebaseAuth,
+        firestore: FirebaseFirestore,
+        adapter: FirestoreAdapter
+    ): SessionRepository = MySessionRepository(
+        auth = auth,
+        firestore = firestore,
+        adapter = adapter
+    )
+
+    @Provides
+    fun provideSettingsRepository(
+        auth: FirebaseAuth,
+        firestore: FirebaseFirestore,
+        adapter: FirestoreAdapter
+    ): SettingsRepository = MySettingsRepository(
+        auth = auth,
+        firestore = firestore,
+        adapter = adapter
     )
 
     @Provides
     fun provideProfileRepository(
         auth: FirebaseAuth,
-        oneTapClient: SignInClient,
-        signInClient: GoogleSignInClient,
-        firestore: FirebaseFirestore
+        firestore: FirebaseFirestore,
+        adapter: FirestoreAdapter
     ): ProfileRepository = MyProfileRepository(
         auth = auth,
-        oneTapClient = oneTapClient,
-        signInClient = signInClient,
-        firestore = firestore
+        firestore = firestore,
+        adapter = adapter
     )
+
 }

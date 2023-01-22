@@ -9,6 +9,7 @@ import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 
@@ -16,7 +17,9 @@ import androidx.compose.ui.unit.dp
 fun SubmitButton(
     onClick: () -> Unit,
     text: String,
-    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    colors: ButtonColors = ButtonDefaults.buttonColors(
+        contentColor = Color.White
+    ),
     fontStyle: FontStyle = FontStyle.Normal
 ) {
     Button(

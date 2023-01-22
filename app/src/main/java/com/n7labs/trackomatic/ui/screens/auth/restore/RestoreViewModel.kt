@@ -11,7 +11,6 @@ import com.n7labs.trackomatic.domain.repository.SendPasswordResetResponse
 import com.n7labs.trackomatic.domain.states.RestoreUIState
 import com.n7labs.trackomatic.domain.usecase.auth.SendPasswordResetEmail
 import com.n7labs.trackomatic.domain.usecase.validatable.ValidateEmail
-import com.n7labs.trackomatic.ui.screens.navigation.RouteNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,10 +19,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RestoreViewModel @Inject constructor(
-    private val routeNavigator: RouteNavigator,
     private val sendPasswordResetEmail: SendPasswordResetEmail,
     private val validateEmail: ValidateEmail
-): ViewModel(), RouteNavigator by routeNavigator {
+): ViewModel() {
 
     var restoreResponse by mutableStateOf<SendPasswordResetResponse>(Response.Success(false))
         private set

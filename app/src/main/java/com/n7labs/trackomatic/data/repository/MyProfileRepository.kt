@@ -1,12 +1,15 @@
 package com.n7labs.trackomatic.data.repository
 
-import com.google.android.gms.auth.api.identity.SignInClient
-import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.n7labs.trackomatic.core.Constants
+import com.n7labs.trackomatic.domain.adapters.FirestoreAdapter
 import com.n7labs.trackomatic.domain.model.Response
-import com.n7labs.trackomatic.domain.repository.*
+import com.n7labs.trackomatic.domain.model.UserProfile
+import com.n7labs.trackomatic.domain.repository.ProfileRepository
+import com.n7labs.trackomatic.domain.repository.ProfileSaveResponse
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
@@ -21,60 +24,49 @@ import javax.inject.Inject
 
 class MyProfileRepository @Inject constructor(
     private val auth: FirebaseAuth,
-    private var oneTapClient: SignInClient,
-    private var signInClient: GoogleSignInClient,
     private val firestore: FirebaseFirestore,
+    private val adapter: FirestoreAdapter
 ): ProfileRepository {
 
-    override val displayName = auth.currentUser?.displayName.toString()
-    override val photoUrl = auth.currentUser?.photoUrl.toString()
+    private val profileRef = firestore.collection(Constants.PROFILES_COLLECTION)
 
-    override val isUserEmailVerifiedInFireBase: Boolean
-        get() = auth.currentUser?.isEmailVerified == true
+    private val userID: String
+        get() = auth.currentUser!!.uid
 
-    override suspend fun fireSignOut(): SignOutResponse {
+    override val displayName: String
+        get() = auth.currentUser!!.displayName.toString()
+
+    override val photoUrl: String
+        get() = auth.currentUser!!.photoUrl.toString()
+
+    override suspend fun saveProfile(
+        profile: UserProfile
+    ): ProfileSaveResponse {
         return try {
-            oneTapClient.signOut().await()
-            auth.signOut()
+            val profileID = profileRef.document().id
+            val encodedData = adapter(profile, userID)
+            profileRef.document(profileID).set(encodedData).await()
             Response.Success(true)
         } catch (e: Exception) {
             Response.Failure(e)
         }
     }
 
-    override suspend fun fireRevokeAccess(): RevokeAccessResponse {
-        return try {
-            auth.currentUser?.apply {
-                firestore.collection(Constants.USERS).document(uid).delete().await()
-                signInClient.revokeAccess().await()
-                oneTapClient.signOut().await()
-                delete().await()
+    override fun getProfiles() = callbackFlow {
+        val snapshotListener = profileRef.whereEqualTo(
+            Constants.USERID_FIELD,
+            auth.currentUser?.uid
+        ).addSnapshotListener { snapshot, e ->
+            val profileResponse = if (snapshot != null) {
+                val profile = snapshot.documents[0].toObject(UserProfile::class.java)
+                Response.Success(profile)
+            } else {
+                Response.Failure(e!!)
             }
-            Response.Success(true)
-        } catch (e: Exception) {
-            Response.Failure(e)
+            trySend(profileResponse)
         }
-    }
-
-    /**
-     * Note to self
-     * Ricordati di cambiare le regole di firestore db altrimenti da permission denied!
-     */
-    override suspend fun fireDeleteAccount(): DeleteAccountResponse {
-        return try {
-            auth.currentUser?.delete()?.await()
-            Response.Success(true)
-        } catch (e: Exception) {
-            Response.Failure(e)
-        }
-    }
-
-    override suspend fun fireSendEmailVerification(): SendEmailVerificationResponse {
-        return try {
-            auth.currentUser?.sendEmailVerification()?.await()
-            Response.Success(true)
-        } catch (e: Exception) {
-            Response.Failure(e)
+        awaitClose {
+            snapshotListener.remove()
         }
     }
 

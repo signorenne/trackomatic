@@ -3,8 +3,11 @@ package com.n7labs.trackomatic.ui.screens.auth.signin
 import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
-import androidx.compose.runtime.*
+import androidx.compose.material.Card
+import androidx.compose.material.Surface
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -22,7 +25,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import coil.ImageLoader
 import coil.annotation.ExperimentalCoilApi
 import coil.compose.rememberAsyncImagePainter
@@ -32,43 +34,31 @@ import coil.request.ImageRequest
 import coil.size.Size
 import com.n7labs.trackomatic.R
 import com.n7labs.trackomatic.domain.events.SignInUIEvent
-import com.n7labs.trackomatic.ui.screens.auth.restore.RestoreScreenRoute
 import com.n7labs.trackomatic.ui.screens.auth.signin.components.IsAuthenticated
 import com.n7labs.trackomatic.ui.screens.auth.signin.components.SignIn
 import com.n7labs.trackomatic.ui.screens.auth.signin.components.SignInWithGoogle
-import com.n7labs.trackomatic.ui.screens.navigation.NavRoute
-import com.n7labs.trackomatic.ui.screens.auth.signup.SignUpRoute
-import com.n7labs.trackomatic.ui.shared.fields.PlainField
-import com.n7labs.trackomatic.ui.shared.fields.SecretField
 import com.n7labs.trackomatic.ui.shared.buttons.FormTextButton
 import com.n7labs.trackomatic.ui.shared.buttons.GoogleButton
 import com.n7labs.trackomatic.ui.shared.buttons.SubmitButton
+import com.n7labs.trackomatic.ui.shared.fields.PlainField
+import com.n7labs.trackomatic.ui.shared.fields.SecretField
 import com.n7labs.trackomatic.ui.theme.*
-
-object SignInRoute : NavRoute<SignInViewModel> {
-
-    override val route = "signin_route/"
-
-    @Composable
-    override fun viewModel(): SignInViewModel = hiltViewModel()
-
-    @Composable
-    @ExperimentalCoilApi
-    override fun Content(viewModel: SignInViewModel) = SignInScreen(viewModel)
-}
 
 @Composable
 @ExperimentalCoilApi
 fun SignInScreen(
-    viewModel: SignInViewModel
+    viewModel: SignInViewModel,
+    navToVerifyScreen: () -> Unit,
+    navToSignUpScreen: () -> Unit,
+    navToRestoreScreen: () -> Unit,
 ) {
 
     /**
      * Used to handle recomposition based on responses
      */
-    IsAuthenticated(viewModel = viewModel)
-    SignInWithGoogle(viewModel = viewModel)
-    SignIn(viewModel = viewModel)
+    IsAuthenticated(viewModel = viewModel, navToVerifyScreen)
+    SignInWithGoogle(viewModel = viewModel, navToVerifyScreen)
+    SignIn(viewModel = viewModel, navToVerifyScreen)
 
     /**
      * Beginning of composable UI
@@ -109,7 +99,9 @@ fun SignInScreen(
             Box(
                 contentAlignment = Alignment.BottomCenter
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Text(
                         text = "Welcome to Track-O-Matic",
                         color = Color.White,
@@ -176,13 +168,13 @@ fun SignInScreen(
                             )
                             Row{
                                 FormTextButton(
-                                    onClick = { viewModel.navigateToRoute(RestoreScreenRoute.route) },
+                                    onClick = { navToRestoreScreen() },
                                     text = "Forgot Password?",
                                     color = TextPalette.dark
                                 )
                                 Spacer(modifier = Modifier.width(30.dp))
                                 FormTextButton(
-                                    onClick = { viewModel.navigateToRoute(SignUpRoute.route) },
+                                    onClick = { navToSignUpScreen() },
                                     text = "Not yet registered?",
                                     color = TextPalette.dark
                                 )

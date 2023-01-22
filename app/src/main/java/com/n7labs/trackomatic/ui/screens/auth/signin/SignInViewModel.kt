@@ -7,19 +7,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.auth.api.identity.SignInClient
 import com.google.firebase.auth.AuthCredential
-import com.n7labs.trackomatic.domain.model.Response
-import com.n7labs.trackomatic.domain.states.SignInUIState
 import com.n7labs.trackomatic.domain.events.SignInUIEvent
+import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.domain.repository.OneTapSignInResponse
 import com.n7labs.trackomatic.domain.repository.SignInWithEmailAndPasswordResponse
 import com.n7labs.trackomatic.domain.repository.SignInWithGoogleResponse
-import com.n7labs.trackomatic.domain.usecase.auth.SignInWithEmailAndPassword
+import com.n7labs.trackomatic.domain.states.SignInUIState
 import com.n7labs.trackomatic.domain.usecase.auth.IsUserAuthenticated
 import com.n7labs.trackomatic.domain.usecase.auth.OneTapSignInWithGoogle
+import com.n7labs.trackomatic.domain.usecase.auth.SignInWithEmailAndPassword
 import com.n7labs.trackomatic.domain.usecase.auth.SignInWithGoogle
 import com.n7labs.trackomatic.domain.usecase.validatable.ValidateEmail
 import com.n7labs.trackomatic.domain.usecase.validatable.ValidationResult
-import com.n7labs.trackomatic.ui.screens.navigation.RouteNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,14 +27,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SignInViewModel @Inject constructor(
-    private val routeNavigator: RouteNavigator,
     private val isUserAuthenticated: IsUserAuthenticated,
     private val oneTapSignInWithGoogle: OneTapSignInWithGoogle,
     private val signInWithGoogle: SignInWithGoogle,
     private val signInWithEmailAndPassword: SignInWithEmailAndPassword,
     private val validateEmail: ValidateEmail,
     val oneTapClient: SignInClient
-): ViewModel(), RouteNavigator by routeNavigator {
+): ViewModel() {
 
     val isAuthenticated get() = isUserAuthenticated()
 

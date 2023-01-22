@@ -1,21 +1,25 @@
 package com.n7labs.trackomatic.data.repository
 
-import android.util.Log
 import com.google.android.gms.auth.api.identity.BeginSignInRequest
 import com.google.android.gms.auth.api.identity.SignInClient
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FieldValue.serverTimestamp
 import com.google.firebase.firestore.FirebaseFirestore
+import com.n7labs.trackomatic.core.Constants
 import com.n7labs.trackomatic.core.Constants.CREATED_AT
 import com.n7labs.trackomatic.core.Constants.DISPLAY_NAME
 import com.n7labs.trackomatic.core.Constants.EMAIL
 import com.n7labs.trackomatic.core.Constants.PHOTO_URL
 import com.n7labs.trackomatic.core.Constants.SIGN_IN_REQUEST
 import com.n7labs.trackomatic.core.Constants.SIGN_UP_REQUEST
+import com.n7labs.trackomatic.domain.adapters.FirestoreAdapter
 import com.n7labs.trackomatic.domain.model.Response
+import com.n7labs.trackomatic.domain.model.Settings
+import com.n7labs.trackomatic.domain.model.UserProfile
 import com.n7labs.trackomatic.domain.repository.*
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
@@ -35,15 +39,20 @@ import javax.inject.Singleton
 class MyAuthRepository @Inject constructor(
     private val auth: FirebaseAuth,
     private var oneTapClient: SignInClient,
+    private var signInClient: GoogleSignInClient,
     @Named(SIGN_IN_REQUEST)
     private var signInRequest: BeginSignInRequest,
     @Named(SIGN_UP_REQUEST)
     private var signUpRequest: BeginSignInRequest,
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val adapter: FirestoreAdapter,
 ): AuthRepository {
 
     override val isUserAuthenticatedInFireBase: Boolean
         get() = auth.currentUser != null
+
+    override val isUserEmailVerifiedInFireBase: Boolean
+        get() = auth.currentUser?.isEmailVerified == true
 
 
     override suspend fun fireOneTapSignInWithGoogle(): OneTapSignInResponse {
@@ -64,17 +73,14 @@ class MyAuthRepository @Inject constructor(
 
     override suspend fun fireSignInWithGoogle(googleCredential: AuthCredential): SignInWithGoogleResponse {
         return try {
-            Log.d("REPO", "HERE")
             // request to sign in to firebaseAuth with googleCredentials (a tuple of email...)
             val authResult = auth.signInWithCredential(googleCredential).await()
             // if it is a new user, add it to firestore db
             val isNewUser = authResult.additionalUserInfo?.isNewUser ?: false
-            Log.d("REPO", "HERE" + "1")
             if (isNewUser) {
-                Log.d("REPO", "HERE" + "2")
                 addUserToFirestore()
+                setupRecords()
             }
-            Log.d("REPO", "HERE" + "6")
             Response.Success(true)
         } catch (e: Exception) {
             Response.Failure(e)
@@ -105,6 +111,7 @@ class MyAuthRepository @Inject constructor(
             result?.user?.updateProfile(
                 UserProfileChangeRequest.Builder().setDisplayName(username).build()
             )?.await()
+            setupRecords()
             auth.currentUser?.sendEmailVerification()?.await()
             Response.Success(true)
         } catch (e: Exception) {
@@ -122,13 +129,10 @@ class MyAuthRepository @Inject constructor(
     }
 
     private suspend fun addUserToFirestore() {
-        Log.d("REPO", "HERE" + "3")
         auth.currentUser?.apply {
-            Log.d("REPO", "HERE" + "4")
             // add the new user to the predefined firestore collection "users"
             val user = toUser()
             firestore.collection("users").document(uid).set(user).await()
-            Log.d("REPO", "HERE" + "5")
         }
     }
 
@@ -143,5 +147,62 @@ class MyAuthRepository @Inject constructor(
         PHOTO_URL to photoUrl?.toString(),
         CREATED_AT to serverTimestamp()
     )
+
+    private suspend fun setupRecords() {
+        val settingsRef = firestore.collection(Constants.SETTINGS_COLLECTION)
+        val settingID = settingsRef.document().id
+        val encodedData1 = adapter(Settings(), auth.currentUser!!.uid)
+        settingsRef.document(settingID).set(encodedData1).await()
+        val profileRef = firestore.collection(Constants.PROFILES_COLLECTION)
+        val profileID = profileRef.document().id
+        val encodedData2 = adapter(UserProfile(), auth.currentUser!!.uid)
+        profileRef.document(profileID).set(encodedData2).await()
+    }
+
+    override suspend fun fireSignOut(): SignOutResponse {
+        return try {
+            oneTapClient.signOut().await()
+            auth.signOut()
+            Response.Success(true)
+        } catch (e: Exception) {
+            Response.Failure(e)
+        }
+    }
+
+    override suspend fun fireRevokeAccess(): RevokeAccessResponse {
+        return try {
+            auth.currentUser?.apply {
+                firestore.collection(Constants.USERS).document(uid).delete().await()
+                signInClient.revokeAccess().await()
+                oneTapClient.signOut().await()
+                delete().await()
+            }
+            Response.Success(true)
+        } catch (e: Exception) {
+            Response.Failure(e)
+        }
+    }
+
+    /**
+     * Note to self
+     * Ricordati di cambiare le regole di firestore db altrimenti da permission denied!
+     */
+    override suspend fun fireDeleteAccount(): DeleteAccountResponse {
+        return try {
+            auth.currentUser?.delete()?.await()
+            Response.Success(true)
+        } catch (e: Exception) {
+            Response.Failure(e)
+        }
+    }
+
+    override suspend fun fireSendEmailVerification(): SendEmailVerificationResponse {
+        return try {
+            auth.currentUser?.sendEmailVerification()?.await()
+            Response.Success(true)
+        } catch (e: Exception) {
+            Response.Failure(e)
+        }
+    }
 
 }

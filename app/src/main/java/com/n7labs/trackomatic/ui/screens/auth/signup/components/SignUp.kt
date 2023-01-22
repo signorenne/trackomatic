@@ -5,13 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.n7labs.trackomatic.domain.model.Response
-import com.n7labs.trackomatic.ui.screens.auth.signin.SignInRoute
 import com.n7labs.trackomatic.ui.screens.auth.signup.SignUpViewModel
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 
 @Composable
 fun SignUp(
-    viewModel: SignUpViewModel
+    viewModel: SignUpViewModel,
+    navToSignInScreen: () -> Unit
 ) {
     when(val response = viewModel.signUpResponse) {
         is Response.Loading -> ProgressBar()
@@ -23,7 +23,7 @@ fun SignUp(
                     Toast.LENGTH_LONG
                 ).show()
                 LaunchedEffect(key1 = viewModel.signUpResponse) {
-                    viewModel.navigateToRoute(SignInRoute.route)
+                    navToSignInScreen()
                 }
             }
         }

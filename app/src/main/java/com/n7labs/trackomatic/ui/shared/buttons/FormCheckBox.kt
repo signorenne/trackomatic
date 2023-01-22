@@ -1,17 +1,20 @@
 package com.n7labs.trackomatic.ui.shared.buttons
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material.Checkbox
+import androidx.compose.material.CheckboxColors
+import androidx.compose.material.CheckboxDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.n7labs.trackomatic.ui.shared.text.FormText
 import com.n7labs.trackomatic.ui.shared.text.FormTextErrorMessage
-import com.n7labs.trackomatic.ui.theme.*
+import com.n7labs.trackomatic.ui.theme.ColorPalette
+import com.n7labs.trackomatic.ui.theme.Shapes
+import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @Composable
 fun FormCheckBox(
@@ -19,7 +22,7 @@ fun FormCheckBox(
     onCheckedChanged: ((Boolean) -> Unit)? = null,
     colors: CheckboxColors = CheckboxDefaults.colors(
         checkedColor = ColorPalette.Blue.medium,
-        uncheckedColor = Color.Black
+        uncheckedColor = TextPalette.light
     )
 ) {
     var value by remember { mutableStateOf(false) }

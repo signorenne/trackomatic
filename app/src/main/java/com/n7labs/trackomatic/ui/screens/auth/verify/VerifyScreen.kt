@@ -7,18 +7,19 @@ import androidx.compose.material.Card
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import coil.ImageLoader
 import coil.annotation.ExperimentalCoilApi
 import coil.compose.rememberAsyncImagePainter
@@ -31,37 +32,29 @@ import com.n7labs.trackomatic.domain.events.VerifyUIEvent
 import com.n7labs.trackomatic.ui.screens.auth.verify.components.IsEmailVerified
 import com.n7labs.trackomatic.ui.screens.auth.verify.components.SendEmailVerification
 import com.n7labs.trackomatic.ui.screens.auth.verify.components.SignOut
-import com.n7labs.trackomatic.ui.screens.navigation.NavRoute
 import com.n7labs.trackomatic.ui.shared.buttons.FormTextButton
 import com.n7labs.trackomatic.ui.shared.buttons.SubmitButton
 import com.n7labs.trackomatic.ui.theme.ColorPalette
 import com.n7labs.trackomatic.ui.theme.Nova
 import com.n7labs.trackomatic.ui.theme.TextPalette
-
-object VerifyScreenRoute : NavRoute<VerifyViewModel> {
-
-    override val route = "verify_route/"
-
-    @Composable
-    override fun viewModel(): VerifyViewModel = hiltViewModel()
-
-    @Composable
-    @ExperimentalCoilApi
-    override fun Content(viewModel: VerifyViewModel) = VerifyScreen(viewModel)
-}
+import com.n7labs.trackomatic.ui.theme.TrackOMaticTheme
 
 @Composable
 @ExperimentalCoilApi
 fun VerifyScreen(
-    viewModel: VerifyViewModel
+    viewModel: VerifyViewModel,
+    navToSignInScreen: () -> Unit,
+    navToHomeScreen:() -> Unit
 ) {
+
+    val coroutineScope = rememberCoroutineScope()
 
     /**
      * Used to handle recomposition based on responses
      */
-    IsEmailVerified(viewModel = viewModel)
+    IsEmailVerified(viewModel = viewModel, navToHomeScreen = navToHomeScreen)
     SendEmailVerification(viewModel = viewModel)
-    SignOut(viewModel = viewModel)
+    SignOut(viewModel = viewModel, navToSignInScreen = navToSignInScreen)
 
     /**
      * Beginning of composable UI
@@ -76,86 +69,102 @@ fun VerifyScreen(
         }
         .build()
 
-    Surface(color = ColorPalette.Blue.medium) {
-        Box(
-            contentAlignment = Alignment.TopCenter
+    TrackOMaticTheme {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = ColorPalette.Blue.medium
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 70.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+            Box(
+                contentAlignment = Alignment.TopCenter
             ) {
-                Image(
-                    modifier = Modifier.size(380.dp),
-                    painter = rememberAsyncImagePainter(
-                        ImageRequest.Builder(LocalContext.current)
-                            .data(data = R.drawable.verify_illustration_light)
-                            .apply(block = fun ImageRequest.Builder.() {
-                                size(Size.ORIGINAL)
-                            }).build(), imageLoader = imageLoader
-                    ),
-                    contentDescription = "restore_illustration"
-                )
-                Text(
-                    text = "Verify your email",
-                    color = Color.White,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    style = TextStyle(
-                        fontSize = 30.sp,
-                        shadow = Shadow(
-                            color = Color.Black,
-                            offset = Offset(3.0f, 3.0f),
-                            blurRadius = 5f
-                        )
-                    ),
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = Nova,
-                )
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(top = 40.dp),
-                    backgroundColor = Color.White,
-                    elevation = 0.dp
+                        .padding(top = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column(
-                        modifier = Modifier.padding(vertical = 20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp)
-                                .padding(top = 10.dp),
-                            text = "You have not verified your email. Please check your inbox, " +
-                                    "if you didn't receive the verification please click on the " +
-                                    "button down below.\n" +
-                                    "And don't forget to check your spam inbox!",
-                            fontFamily = Nova,
-                            color = TextPalette.light,
-                            textAlign = TextAlign.Center,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 16.sp
-                        )
-                        SubmitButton(
-                            onClick = { viewModel.onEvent(VerifyUIEvent.SendVerification) },
-                            text = "Send new verification",
-                        )
-                        Spacer(modifier = Modifier.padding(top = 10.dp))
-                    }
+                    Image(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentScale = ContentScale.Crop,
+                        painter = rememberAsyncImagePainter(
+                            ImageRequest.Builder(LocalContext.current)
+                                .data(data = R.drawable.verify_illustration_light)
+                                .apply(block = fun ImageRequest.Builder.() {
+                                    size(Size.ORIGINAL)
+                                }).build(), imageLoader = imageLoader
+                        ),
+                        contentDescription = "restore_illustration",
+                    )
                 }
-                FormTextButton(
-                    modifier = Modifier.padding(top = 30.dp),
-                    onClick = { viewModel.onEvent(VerifyUIEvent.SignOut) },
-                    text = "Not you? Sign out!",
-                    fontSize = 14.sp,
-                    color = TextPalette.ultralight
-                )
+            }
+            Box(
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Verify your email",
+                        color = Color.White,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        style = TextStyle(
+                            fontSize = 30.sp,
+                            shadow = Shadow(
+                                color = Color.Black,
+                                offset = Offset(3.0f, 3.0f),
+                                blurRadius = 5f
+                            )
+                        ),
+                        textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = Nova,
+                    )
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .padding(top = 20.dp),
+                        backgroundColor = Color.White,
+                        elevation = 0.dp
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(vertical = 20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp)
+                                    .padding(top = 10.dp),
+                                text = "You have not verified your email. Please check your inbox, " +
+                                        "if you didn't receive the verification please click on the " +
+                                        "button down below.\n" +
+                                        "And don't forget to check your spam inbox!",
+                                fontFamily = Nova,
+                                color = TextPalette.light,
+                                textAlign = TextAlign.Center,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 16.sp
+                            )
+                            SubmitButton(
+                                onClick = { viewModel.onEvent(VerifyUIEvent.SendVerification) },
+                                text = "Send new verification",
+                            )
+                            Spacer(modifier = Modifier.padding(top = 10.dp))
+                        }
+                    }
+                    FormTextButton(
+                        modifier = Modifier.padding(top = 30.dp),
+                        onClick = { viewModel.onEvent(VerifyUIEvent.SignOut) },
+                        text = "Not you? Sign out!",
+                        fontSize = 14.sp,
+                        color = TextPalette.ultralight
+                    )
+                }
             }
         }
     }
