@@ -7,10 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.GeoPoint
 import com.google.maps.android.SphericalUtil
-import com.n7labs.trackomatic.domain.model.Response
-import com.n7labs.trackomatic.domain.model.Session
-import com.n7labs.trackomatic.domain.model.Settings
-import com.n7labs.trackomatic.domain.model.UserProfile
+import com.n7labs.trackomatic.domain.model.*
 import com.n7labs.trackomatic.domain.repository.InsertSessionResponse
 import com.n7labs.trackomatic.domain.repository.ProfileResponse
 import com.n7labs.trackomatic.domain.repository.SettingsResponse
@@ -82,6 +79,12 @@ class ToMViewModel @Inject constructor(
      */
     private var isEnableAnimation by mutableStateOf(true)
 
+    val stateTracking = locationRepository.stateTracking.flowOn(Dispatchers.IO).stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = TrackingState.WAITING
+    )
+
     val polyData = locationRepository.lastLocationSaved.flowOn(Dispatchers.IO).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -99,7 +102,9 @@ class ToMViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = 0L
     )
-
+    fun changeAnimation(isEnable: Boolean) {
+        isEnableAnimation = isEnable
+    }
     fun submitSession() = viewModelScope.launch {
 
         insertSessionResponse = Response.Loading
@@ -122,10 +127,10 @@ class ToMViewModel @Inject constructor(
         }
 
         val session = Session(
-            avgSpeedInMeters = avgSpeedInMS,
-            distanceInMeters = distanceInMeters,
+            avgSpeedInMeters = if (avgSpeedInMS.isNaN()) 0.0 else avgSpeedInMS,
+            distanceInMeters = if (distanceInMeters.isNaN()) 0.0 else distanceInMeters,
             timeRunInMillis = timeRun.value,
-            caloriesBurned = caloriesBurned,
+            caloriesBurned = if (caloriesBurned.isNaN()) 0.0 else caloriesBurned,
             listPolyLine = geoPoints,
             mapType = mapType,
             timestamp = currentTime,

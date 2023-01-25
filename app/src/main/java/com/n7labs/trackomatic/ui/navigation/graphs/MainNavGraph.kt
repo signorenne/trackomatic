@@ -11,7 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.n7labs.trackomatic.ui.navigation.bottombar.BottomBarContent
+import com.n7labs.trackomatic.ui.navigation.bars.BottomBarContent
 import com.n7labs.trackomatic.ui.screens.init.permission.RequestMultiplePermissions
 import com.n7labs.trackomatic.ui.screens.main.home.HomeScreen
 import com.n7labs.trackomatic.ui.screens.main.profile.ProfileScreen

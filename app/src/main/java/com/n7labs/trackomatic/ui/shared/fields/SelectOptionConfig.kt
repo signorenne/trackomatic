@@ -1,10 +1,12 @@
 package com.n7labs.trackomatic.ui.shared.fields
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -13,6 +15,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.n7labs.trackomatic.R
+import com.n7labs.trackomatic.ui.theme.ColorPalette
+import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @Composable
  fun <T> SelectOptionConfig(
@@ -22,11 +26,13 @@ import com.n7labs.trackomatic.R
     listNamed: List<String>? = null,
     onChange: (T) -> Unit,
 ) {
+
     val (isDropDown, changeIsDrop) = rememberSaveable { mutableStateOf(false) }
     Row(modifier = Modifier.padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = textField,
+            color = TextPalette.light,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -41,13 +47,29 @@ import com.n7labs.trackomatic.R
                 value = selected,
                 onValueChange = {},
                 readOnly = true,
-                modifier = Modifier.clickable { changeIsDrop(true) },
+                modifier = Modifier.border(
+                    width = 2.dp,
+                    color = TextPalette.light,
+                    shape = RoundedCornerShape(5.dp)
+                ).clickable { changeIsDrop(true) },
                 singleLine = true,
                 trailingIcon = {
-                    Icon(painter = painterResource(id = R.drawable.ic_arrow_drop),
-                        contentDescription = "DropDown")
-                })
-            DropdownMenu(expanded = isDropDown, onDismissRequest = { changeIsDrop(false) }) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_arrow_drop),
+                        contentDescription = "DropDown"
+                    )
+                },
+                colors = TextFieldDefaults.outlinedTextFieldColors(
+                    disabledBorderColor = TextPalette.light,
+                    disabledTextColor = TextPalette.light,
+                    disabledTrailingIconColor = TextPalette.light,
+                )
+            )
+            DropdownMenu(
+                modifier = Modifier.background(ColorPalette.grey1),
+                expanded = isDropDown,
+                onDismissRequest = { changeIsDrop(false) }
+            ) {
                 listItems.forEachIndexed { index, item ->
                     DropdownMenuItem(
                         onClick = {
@@ -55,7 +77,10 @@ import com.n7labs.trackomatic.R
                             changeIsDrop(false)
                         }
                     ) {
-                        Text(listNamed?.get(index) ?: item.toString())
+                        Text(
+                            text = listNamed?.get(index) ?: item.toString(),
+                            color = TextPalette.light
+                        )
                     }
                 }
             }

@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @Composable
 fun TitleConfig(
@@ -16,7 +17,7 @@ fun TitleConfig(
 ) {
     Text(text = text,
         fontWeight = FontWeight.W500,
-        style = MaterialTheme.typography.caption,
+        color = TextPalette.medium,
         fontSize = 16.sp,
         modifier = modifier.padding(vertical = 10.dp, horizontal = 20.dp))
 }

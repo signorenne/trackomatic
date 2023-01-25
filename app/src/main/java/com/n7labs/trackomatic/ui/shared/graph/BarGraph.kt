@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.n7labs.trackomatic.ui.theme.TextPalette
 import kotlin.math.round
 
 @Composable
@@ -73,7 +74,7 @@ fun BarGraph(
     // y-axis scale text paint
     val textPaint = remember(density) {
         Paint().apply {
-            color = Color.Black.hashCode()
+            color = TextPalette.light.hashCode()
             textAlign = Paint.Align.CENTER
             textSize = density.run { 12.sp.toPx() }
         }
@@ -213,7 +214,7 @@ fun BarGraph(
                                     )
                                     .width(horizontalLineHeight)
                                     .height(lineHeightXAxis)
-                                    .background(color = Color.Gray)
+                                    .background(color = TextPalette.light,)
                             )
                             // scale x-axis
                             Text(
@@ -222,7 +223,7 @@ fun BarGraph(
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center,
-                                color = Color.Black
+                                color = TextPalette.light,
                             )
 
                         }
@@ -247,7 +248,7 @@ fun BarGraph(
                         .clip(RoundedCornerShape(2.dp))
                         .fillMaxWidth()
                         .height(horizontalLineHeight)
-                        .background(Color.Gray)
+                        .background(TextPalette.light,)
                 )
 
             }

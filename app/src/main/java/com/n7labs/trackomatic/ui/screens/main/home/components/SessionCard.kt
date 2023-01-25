@@ -1,6 +1,7 @@
 package com.n7labs.trackomatic.ui.screens.main.home.components
 
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
@@ -9,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -16,6 +18,8 @@ import androidx.compose.ui.unit.sp
 import com.n7labs.trackomatic.core.*
 import com.n7labs.trackomatic.domain.model.Session
 import com.n7labs.trackomatic.domain.model.types.MetricType
+import com.n7labs.trackomatic.ui.theme.ColorPalette
+import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @Composable
 fun SessionCard(
@@ -25,6 +29,7 @@ fun SessionCard(
 ) {
     Card(
         shape = MaterialTheme.shapes.small,
+        backgroundColor = ColorPalette.grey1,
         modifier = Modifier
             .padding(
                 start = 8.dp,
@@ -41,20 +46,20 @@ fun SessionCard(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
-                InfoSession(session = session, metricType = metricType)
-            }
-            Spacer(
-                modifier = Modifier.weight(1f)
-            )
             IconButton(
-                onClick = deleteSession
+                onClick = deleteSession,
             ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
+                    tint = ColorPalette.orange,
                     contentDescription = "DELETE_SESSION",
                 )
             }
+            Spacer(modifier = Modifier.weight(1f))
+            Column {
+                InfoSession(session = session, metricType = metricType)
+            }
+
         }
     }
 }
@@ -107,6 +112,7 @@ private fun DetailsSessionText(
     Text(
         text = text,
         style = MaterialTheme.typography.caption,
+        color = TextPalette.light,
         fontSize = 14.sp,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis

@@ -18,6 +18,7 @@ import com.n7labs.trackomatic.domain.repository.Sessions
 import com.n7labs.trackomatic.ui.shared.graph.BarGraph
 import com.n7labs.trackomatic.ui.shared.graph.BarType
 import com.n7labs.trackomatic.ui.theme.ColorPalette
+import com.n7labs.trackomatic.ui.theme.TextPalette
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -27,6 +28,7 @@ fun GraphSessions(
     modifier: Modifier = Modifier,
     metricType: MetricType,
 ) {
+
 
     var tTime = 0L
     var tDistance = 0.0
@@ -41,9 +43,10 @@ fun GraphSessions(
     }
 
     aSpeed /= sessions.size
+    if (aSpeed.isNaN()) aSpeed = 0.0
 
     Column(modifier = modifier) {
-
+        Spacer(modifier = Modifier.height(20.dp))
         Column(modifier = modifier, verticalArrangement = Arrangement.SpaceEvenly) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 TextInfo(titleInfo = "Total time",
@@ -64,17 +67,11 @@ fun GraphSessions(
             }
         }
 
-        Text(
-            text = "GRAPH",
-            modifier = Modifier
-                .padding(5.dp)
-                .fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-
+        Spacer(modifier = Modifier.height(30.dp))
+        
         Column(
             modifier = Modifier
-                .padding(horizontal = 30.dp)
+                .padding(horizontal = 20.dp)
                 .fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
@@ -108,14 +105,20 @@ fun GraphSessions(
 @Composable
 private fun TextInfo(titleInfo: String, valueInfo: String, modifier: Modifier = Modifier) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        Text(text = valueInfo,
+        Text(
+            text = valueInfo,
+            color = TextPalette.light,
             style = MaterialTheme.typography.h5,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis)
+            overflow = TextOverflow.Ellipsis
+        )
         Spacer(modifier = Modifier.height(8.dp))
-        Text(text = titleInfo,
+        Text(
+            text = titleInfo,
+            color = TextPalette.light,
             style = MaterialTheme.typography.caption,
             maxLines = 2,
-            overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
+        )
     }
 }

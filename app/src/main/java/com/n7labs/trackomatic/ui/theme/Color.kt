@@ -12,7 +12,9 @@ object ColorPalette {
     }
     val yellow = Color(0xFFFFB703)
     val orange = Color(0xFFFB8500)
-    val white = Color(0xFFF0F0FF)
+    val white = Color(0xFFFFFFFF)
+    val grey1 = Color(0xFF282D36)
+    val grey2 = Color(0xFF1E222A)
 }
 
 object TextPalette {

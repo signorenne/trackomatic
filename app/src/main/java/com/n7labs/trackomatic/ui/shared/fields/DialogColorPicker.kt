@@ -18,6 +18,7 @@ import com.github.skydoves.colorpicker.compose.ColorEnvelope
 import com.github.skydoves.colorpicker.compose.ColorPickerController
 import com.github.skydoves.colorpicker.compose.HsvColorPicker
 import com.github.skydoves.colorpicker.compose.rememberColorPickerController
+import com.n7labs.trackomatic.ui.theme.ColorPalette
 
 @Composable
 fun DialogColorPicker(
@@ -29,6 +30,7 @@ fun DialogColorPicker(
 
     AlertDialog(
         onDismissRequest = hiddenDialog,
+        backgroundColor = ColorPalette.grey1,
         confirmButton = {
             Button(onClick = {
                 changeColor(controller.selectedColor.value)

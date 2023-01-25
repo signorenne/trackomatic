@@ -1,6 +1,7 @@
 package com.n7labs.trackomatic.ui.screens.main.home
 
 import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -11,6 +12,7 @@ import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.ui.screens.main.home.components.Sessions
 import com.n7labs.trackomatic.ui.screens.main.home.components.SessionsContent
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
+import com.n7labs.trackomatic.ui.theme.ColorPalette
 
 @Composable
 @ExperimentalCoilApi
@@ -32,7 +34,7 @@ fun HomeScreen(
     }
 
     Column(
-        modifier = Modifier.padding(top = 50.dp)
+        modifier = Modifier.padding(top = 20.dp).padding(bottom = 20.dp)
     ) {
         Sessions(
             viewModel = viewModel,

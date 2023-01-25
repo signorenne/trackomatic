@@ -8,14 +8,25 @@ import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.annotation.ExperimentalCoilApi
+import com.n7labs.trackomatic.R
 import com.n7labs.trackomatic.domain.events.HomeUIEvent
+import com.n7labs.trackomatic.domain.events.RestoreUIEvent
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.ui.screens.main.settings.components.MapSettings
 import com.n7labs.trackomatic.ui.screens.main.settings.components.MetricConfig
 import com.n7labs.trackomatic.ui.screens.main.settings.components.SignOut
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 import com.n7labs.trackomatic.ui.shared.buttons.SubmitButton
+import com.n7labs.trackomatic.ui.shared.fields.PlainField
 import com.n7labs.trackomatic.ui.theme.*
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
@@ -66,32 +77,107 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+            .padding(top = 20.dp)
+            .padding(bottom = 20.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
-        MapSettings(
-            viewModel = viewModel,
-            changeWeight = { viewModel.changeWeight(it) },
-            changeMapType = { viewModel.changeMapType(it) },
-            changeColorMap = { viewModel.changeColorMap(it) }
-        )
+            Card(
+                shape = MaterialTheme.shapes.small,
+                backgroundColor = ColorPalette.grey1,
+                modifier = Modifier
+                    .padding(
+                        start = 8.dp,
+                        end = 8.dp,
+                        top = 4.dp,
+                        bottom = 4.dp
+                    )
+                    .fillMaxWidth(),
+                elevation = 3.dp,
+            ) {
+                Column(
+                    modifier = Modifier.padding(vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    MapSettings(
+                        viewModel = viewModel,
+                        changeWeight = { viewModel.changeWeight(it) },
+                        changeMapType = { viewModel.changeMapType(it) },
+                        changeColorMap = { viewModel.changeColorMap(it) }
+                    )
+                }
+            }
+
+            Card(
+                shape = MaterialTheme.shapes.small,
+                backgroundColor = ColorPalette.grey1,
+                modifier = Modifier
+                    .padding(
+                        start = 8.dp,
+                        end = 8.dp,
+                        top = 4.dp,
+                        bottom = 4.dp
+                    )
+                    .fillMaxWidth(),
+                elevation = 3.dp,
+            ) {
+                Column(
+                    modifier = Modifier.padding(vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    MetricConfig(
+                        viewModel = viewModel,
+                        changeMetric = { viewModel.changeMetrics(it) }
+                    )
+                }
+            }
+
+            Card(
+                shape = MaterialTheme.shapes.small,
+                backgroundColor = ColorPalette.grey1,
+                modifier = Modifier
+                    .padding(
+                        start = 8.dp,
+                        end = 8.dp,
+                        top = 4.dp,
+                        bottom = 4.dp
+                    )
+                    .fillMaxWidth(),
+                elevation = 3.dp,
+            ) {
+                Column(
+                    modifier = Modifier.padding(vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = "Account",
+                        color = TextPalette.light,
+                        textAlign = TextAlign.Center,
+                        style = TextStyle(
+                            fontSize = 20.sp,
+                        )
+                    )
+                    SubmitButton(
+                        onClick = { viewModel.onEvent(HomeUIEvent.SignOut) },
+                        text = "Sign out"
+                    )
+                    SubmitButton(
+                        onClick = { viewModel.onEvent(HomeUIEvent.RevokeGoogleAccess) },
+                        text = "Revoke Google"
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+
+            }
 
 
-        MetricConfig(
-            viewModel = viewModel,
-            changeMetric = { viewModel.changeMetrics(it) }
-        )
 
-        SubmitButton(
-            onClick = { viewModel.onEvent(HomeUIEvent.SignOut) },
-            text = "Sign out"
-        )
-        SubmitButton(
-            onClick = { viewModel.onEvent(HomeUIEvent.RevokeGoogleAccess) },
-            text = "Revoke Google"
-        )
-
+        }
     }
 }
 

@@ -13,7 +13,7 @@ fun Sessions(
     graphSessions: @Composable (sessions: Sessions) -> Unit
 ) {
     when(val response = viewModel.sessionsResponse) {
-        is Response.Loading -> ProgressBar()
+        is Response.Loading -> {}
         is Response.Success ->  {
             if (response.data != null)
                 graphSessions(response.data)

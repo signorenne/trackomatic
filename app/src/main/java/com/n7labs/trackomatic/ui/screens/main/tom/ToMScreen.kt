@@ -3,6 +3,7 @@ package com.n7labs.trackomatic.ui.screens.main.tom
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.runtime.*
@@ -13,11 +14,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
 import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.*
 import com.n7labs.trackomatic.core.*
 import com.n7labs.trackomatic.data.services.TrackingServices
 import com.n7labs.trackomatic.domain.model.Response
+import com.n7labs.trackomatic.ui.screens.main.tom.components.ButtonsServices
+import com.n7labs.trackomatic.ui.screens.main.tom.components.DialogSaved
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
+import com.n7labs.trackomatic.ui.theme.ColorPalette
+import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -45,6 +51,7 @@ fun ToMScreen(
 
     val applicationContext = LocalContext.current.applicationContext
 
+    val servicesState by viewModel.stateTracking.collectAsState()
     val lastLocation by viewModel.lastLocation.collectAsState()
     val polyData by viewModel.polyData.collectAsState()
     val timeRun by viewModel.timeRun.collectAsState()
@@ -70,6 +77,18 @@ fun ToMScreen(
                 properties = MapProperties(
                     isMyLocationEnabled = true,
                     mapType = viewModel.settings.mapType,
+                ),
+                uiSettings = MapUiSettings(
+                    compassEnabled = false,
+                    rotationGesturesEnabled = false,
+                    scrollGesturesEnabled = false,
+                    scrollGesturesEnabledDuringRotateOrZoom = false,
+                    mapToolbarEnabled = false,
+                    myLocationButtonEnabled = false,
+                    zoomControlsEnabled = false,
+                    zoomGesturesEnabled = false,
+                    tiltGesturesEnabled = false,
+                    indoorLevelPickerEnabled = false,
                 )
             ) {
                 polyData?.let { Polyline(
@@ -84,25 +103,40 @@ fun ToMScreen(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
-                Button(onClick = {
-                    TrackingServices.startServicesOrResume(applicationContext)
-
-                }) {
-                    Text(text = "Start")
+                Spacer(modifier = Modifier.height(35.dp))
+                Text(
+                    text = timeRun.toFullFormatTime(true),
+                    style = MaterialTheme.typography.h4,
+                    color = TextPalette.light,
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+                Row {
+                    ButtonsServices(
+                        actionServices = { action ->
+                            when (action) {
+                                TrackingActions.START -> TrackingServices.startServicesOrResume(applicationContext)
+                                TrackingActions.RESUME -> TrackingServices.pauseServices(applicationContext)
+                                TrackingActions.SAVED -> {
+                                    TrackingServices.pauseServices(applicationContext)
+                                    viewModel.changeAnimation(false)
+                                    val bounds = LatLngBounds.builder().apply {
+                                        polyData!!.forEach { list ->
+                                            list.forEach { latLng ->
+                                                include(latLng)
+                                            }
+                                        }
+                                    }.build()
+                                    val cameraUpdate = CameraUpdateFactory.newLatLngBounds(bounds, 500, 500, 10)
+                                    cameraPositionState.move(cameraUpdate)
+                                    viewModel.submitSession()
+                                    TrackingServices.finishServices(applicationContext)
+                                }
+                            }
+                        },
+                        servicesState = servicesState
+                    )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = {
-                    TrackingServices.finishServices(applicationContext)
-                    viewModel.submitSession()
-                }) {
-                    Text(text = "Stop")
-                }
-                Text(text = lastLocation.toString())
-                Text(text = timeRun.toString())
             }
         }
     }
 }
-
-

@@ -1,4 +1,4 @@
-package com.n7labs.trackomatic.ui.navigation.bottombar
+package com.n7labs.trackomatic.ui.navigation.bars
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
