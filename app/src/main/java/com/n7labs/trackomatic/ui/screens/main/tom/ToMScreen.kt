@@ -3,10 +3,10 @@ package com.n7labs.trackomatic.ui.screens.main.tom
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,8 +20,8 @@ import com.n7labs.trackomatic.core.*
 import com.n7labs.trackomatic.data.services.TrackingServices
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.ui.screens.main.tom.components.ButtonsServices
-import com.n7labs.trackomatic.ui.screens.main.tom.components.DialogSaved
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
+import com.n7labs.trackomatic.ui.shared.dialogs.SaveDialog
 import com.n7labs.trackomatic.ui.theme.ColorPalette
 import com.n7labs.trackomatic.ui.theme.TextPalette
 
@@ -29,7 +29,8 @@ import com.n7labs.trackomatic.ui.theme.TextPalette
 @Composable
 @ExperimentalCoilApi
 fun ToMScreen(
-    viewModel: ToMViewModel
+    viewModel: ToMViewModel,
+    navToHomeScreen:() -> Unit
 ) {
 
     /**
@@ -51,11 +52,14 @@ fun ToMScreen(
 
     val applicationContext = LocalContext.current.applicationContext
 
+    val (isDialogShow, changeVisibleDialog) = rememberSaveable {
+        mutableStateOf(false)
+    }
+
     val servicesState by viewModel.stateTracking.collectAsState()
     val lastLocation by viewModel.lastLocation.collectAsState()
     val polyData by viewModel.polyData.collectAsState()
     val timeRun by viewModel.timeRun.collectAsState()
-
 
     val cameraPositionState = rememberCameraPositionState {}
     lastLocation?.let {
@@ -80,22 +84,33 @@ fun ToMScreen(
                 ),
                 uiSettings = MapUiSettings(
                     compassEnabled = false,
-                    rotationGesturesEnabled = false,
-                    scrollGesturesEnabled = false,
-                    scrollGesturesEnabledDuringRotateOrZoom = false,
+                    //rotationGesturesEnabled = false,
+                    //scrollGesturesEnabled = false,
+                    //scrollGesturesEnabledDuringRotateOrZoom = false,
                     mapToolbarEnabled = false,
                     myLocationButtonEnabled = false,
                     zoomControlsEnabled = false,
-                    zoomGesturesEnabled = false,
+                    //zoomGesturesEnabled = false,
                     tiltGesturesEnabled = false,
                     indoorLevelPickerEnabled = false,
                 )
             ) {
-                polyData?.let { Polyline(
-                    points = it.last(),
-                    width = viewModel.settings.polyLineWidth.value,
-                    color = Color(viewModel.settings.polyLineColor)
-                ) }
+//                if (listPolyline.size != polyData!!.size) {
+//                    listPolyline.clear()
+                    polyData!!.forEach {
+                        Polyline(
+                            points = it,
+                            width = viewModel.settings.polyLineWidth.value,
+                            color = Color(viewModel.settings.polyLineColor)
+                        )
+                    }
+//                } else {
+//                    polyData?.let { Polyline(
+//                        points = it.last(),
+//                        width = viewModel.settings.polyLineWidth.value,
+//                        color = Color(viewModel.settings.polyLineColor)
+//                    ) }
+//                }
             }
         }
         Box(modifier = Modifier.fillMaxHeight()) {
@@ -119,17 +134,7 @@ fun ToMScreen(
                                 TrackingActions.SAVED -> {
                                     TrackingServices.pauseServices(applicationContext)
                                     viewModel.changeAnimation(false)
-                                    val bounds = LatLngBounds.builder().apply {
-                                        polyData!!.forEach { list ->
-                                            list.forEach { latLng ->
-                                                include(latLng)
-                                            }
-                                        }
-                                    }.build()
-                                    val cameraUpdate = CameraUpdateFactory.newLatLngBounds(bounds, 500, 500, 10)
-                                    cameraPositionState.move(cameraUpdate)
-                                    viewModel.submitSession()
-                                    TrackingServices.finishServices(applicationContext)
+                                    changeVisibleDialog(true)
                                 }
                             }
                         },
@@ -139,4 +144,32 @@ fun ToMScreen(
             }
         }
     }
+
+    if(isDialogShow) {
+        SaveDialog(
+            hiddenDialog = {
+                changeVisibleDialog(false)
+            },
+            saveSession = {
+                val bounds = LatLngBounds.builder().apply {
+                    polyData!!.forEach { list ->
+                        list.forEach { latLng ->
+                            include(latLng)
+                        }
+                    }
+                }.build()
+                val cameraUpdate = CameraUpdateFactory.newLatLngBounds(bounds, 500, 500, 10)
+                cameraPositionState.move(cameraUpdate)
+                viewModel.submitSession()
+                TrackingServices.finishServices(applicationContext)
+                navToHomeScreen()
+            },
+            deleteSession = {
+                TrackingServices.finishServices(applicationContext)
+            },
+            cancel = { }
+        )
+    }
 }
+
+

@@ -11,10 +11,13 @@ import android.os.Build
 import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.google.android.gms.maps.model.LatLng
+import com.google.firebase.firestore.GeoPoint
 import com.n7labs.trackomatic.domain.model.types.MetricType
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
+import kotlin.collections.List
 
 /**
  * Checks if we have all permission needed for Location
@@ -116,4 +119,11 @@ fun NotificationCompat.Builder.clearActionsNotification() {
         isAccessible = true
         set(this@clearActionsNotification, ArrayList<NotificationCompat.Action>())
     }
+}
+fun List<GeoPoint>.toLatLng(): List<LatLng> {
+    val mutableList = mutableListOf<LatLng>()
+    this.forEach {
+        mutableList.add(LatLng(it.latitude, it.longitude))
+    }
+    return mutableList
 }

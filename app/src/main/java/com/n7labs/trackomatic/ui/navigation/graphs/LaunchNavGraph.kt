@@ -33,12 +33,9 @@ fun NavGraphBuilder.launchNavGraph(
                 },
             )
         }
-        composable(route = LaunchScreen.Permission.route) {
-        }
     }
 }
 
 sealed class LaunchScreen(val route: String) {
     object Init : AuthScreen(route = "init")
-    object Permission : AuthScreen(route = "permission")
 }

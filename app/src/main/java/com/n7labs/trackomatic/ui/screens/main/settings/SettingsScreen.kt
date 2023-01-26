@@ -174,9 +174,6 @@ fun SettingsScreen(
                 }
 
             }
-
-
-
         }
     }
 }

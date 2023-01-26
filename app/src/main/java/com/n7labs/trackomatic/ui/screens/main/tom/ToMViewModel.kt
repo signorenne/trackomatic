@@ -113,7 +113,7 @@ class ToMViewModel @Inject constructor(
         val mapType = settings!!.mapType
         val currentTime = System.currentTimeMillis()
 
-        val lastPolyData = polyData.value!!.last()
+        val lastPolyData = polyData.value!!.first()
 
         var distanceInMeters = SphericalUtil.computeLength(lastPolyData)
         val avgSpeedInMS = distanceInMeters / (timeRun.value / 1000f)

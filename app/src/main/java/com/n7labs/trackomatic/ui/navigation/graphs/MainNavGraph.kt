@@ -5,10 +5,8 @@ import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavHostController
+import androidx.navigation.*
 import androidx.navigation.compose.composable
-import androidx.navigation.navigation
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.n7labs.trackomatic.ui.navigation.bars.BottomBarContent
@@ -36,7 +34,15 @@ fun NavGraphBuilder.mainNavGraph(
             RequestMultiplePermissions(
                 content = {
                     ToMScreen(
-                        viewModel = hiltViewModel()
+                        viewModel = hiltViewModel(),
+                        navToHomeScreen = {
+                            navController.popBackStack()
+                            navController.navigate(Graph.MAIN) {
+                                popUpTo(Graph.MAIN) {
+                                    inclusive = true
+                                }
+                            }
+                        }
                     )
                 },
                 permissions = (listOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION))
