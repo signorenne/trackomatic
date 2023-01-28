@@ -14,7 +14,7 @@ data class Session(
     val caloriesBurned: Double = 0.0,
     val listPolyLine: @RawValue List<GeoPoint>? = null,
     val timestamp: Long = System.currentTimeMillis(),
-    val mapType: MapType = MapType.NORMAL,
+    val mapConfig: MapConfig = MapConfig(),
     val sessionID: String? = null,
     val userID: String? = null
 ): Parcelable

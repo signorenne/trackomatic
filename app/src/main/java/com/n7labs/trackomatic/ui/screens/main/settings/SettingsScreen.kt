@@ -21,6 +21,7 @@ import com.n7labs.trackomatic.R
 import com.n7labs.trackomatic.domain.events.HomeUIEvent
 import com.n7labs.trackomatic.domain.events.RestoreUIEvent
 import com.n7labs.trackomatic.domain.model.Response
+import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.ui.screens.main.settings.components.MapSettings
 import com.n7labs.trackomatic.ui.screens.main.settings.components.MetricConfig
 import com.n7labs.trackomatic.ui.screens.main.settings.components.SignOut
@@ -45,6 +46,8 @@ fun SettingsScreen(
         navToSignInScreen = navToSignInScreen
     )
 
+    var settings by remember { mutableStateOf(Settings()) }
+
     when(val response = viewModel.revokeAccessResponse) {
         is Response.Loading -> ProgressBar()
         is Response.Success -> {
@@ -62,10 +65,11 @@ fun SettingsScreen(
         is Response.Loading -> ProgressBar()
         is Response.Success ->  {
             if (response.data != null) {
-                viewModel.settings.mapType = response.data.mapType
-                viewModel.settings.metrics = response.data.metrics
-                viewModel.settings.polyLineColor = response.data.polyLineColor
-                viewModel.settings.polyLineWidth = response.data.polyLineWidth
+                settings.mapConfig.style = response.data.mapConfig.style
+                settings.mapConfig.weight = response.data.mapConfig.weight
+                settings.mapConfig.colorValue = response.data.mapConfig.colorValue
+                settings.metrics = response.data.metrics
+                settings.userID = response.data.userID
             }
         }
         is Response.Failure -> Log.d("Male", response.e.toString())
@@ -104,10 +108,19 @@ fun SettingsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     MapSettings(
-                        viewModel = viewModel,
-                        changeWeight = { viewModel.changeWeight(it) },
-                        changeMapType = { viewModel.changeMapType(it) },
-                        changeColorMap = { viewModel.changeColorMap(it) }
+                        settings = settings,
+                        changeWeight = {
+                            settings.mapConfig.weight = it
+                            viewModel.updateSettings(settings)
+                        },
+                        changeMapType = {
+                            settings.mapConfig.style = it
+                            viewModel.updateSettings(settings)
+                        },
+                        changeColorMap = {
+                            settings.mapConfig.colorValue = it.hashCode()
+                            viewModel.updateSettings(settings)
+                        },
                     )
                 }
             }
@@ -130,8 +143,11 @@ fun SettingsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     MetricConfig(
-                        viewModel = viewModel,
-                        changeMetric = { viewModel.changeMetrics(it) }
+                        settings = settings,
+                        changeMetric = {
+                            settings.metrics = it
+                            viewModel.updateSettings(settings)
+                        },
                     )
                 }
             }

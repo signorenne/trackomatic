@@ -30,13 +30,11 @@ fun ProfileScreen(
 ) {
 
     when(val response = viewModel.settingsResponse) {
-        is Response.Loading -> {}
+        is Response.Loading -> ProgressBar()
         is Response.Success ->  {
             if (response.data != null) {
-                viewModel.settings.mapType = response.data.mapType
+                viewModel.settings.mapConfig = response.data.mapConfig
                 viewModel.settings.metrics = response.data.metrics
-                viewModel.settings.polyLineColor = response.data.polyLineColor
-                viewModel.settings.polyLineWidth = response.data.polyLineWidth
             }
         }
         is Response.Failure -> Log.d("Male", response.e.toString())

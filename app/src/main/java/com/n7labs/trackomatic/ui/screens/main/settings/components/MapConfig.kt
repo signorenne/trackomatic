@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.maps.android.compose.MapType
+import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
 import com.n7labs.trackomatic.ui.screens.main.settings.SettingsViewModel
 import com.n7labs.trackomatic.ui.shared.dialogs.DialogColorPicker
@@ -27,7 +28,7 @@ import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @Composable
 fun MapSettings(
-    viewModel: SettingsViewModel,
+    settings: Settings,
     changeWeight: (PolyLineWidthType) -> Unit,
     changeColorMap: (Color) -> Unit,
     changeMapType: (MapType) -> Unit,
@@ -49,14 +50,24 @@ fun MapSettings(
             )
         )
         Spacer(modifier = Modifier.height(20.dp))
-        MapFromConfig(viewModel = viewModel)
+        MapFromConfig(mapConfig = settings.mapConfig)
         Spacer(modifier = Modifier.height(20.dp))
-        SelectMapStyle(currentStyle = viewModel.settings.mapType, changeStyleMap = changeMapType)
-        Spacer(modifier = Modifier.height(20.dp))
-        SelectMapWeight(currentWeightMap = viewModel.settings.polyLineWidth, changeWeight = changeWeight)
-        Spacer(modifier = Modifier.height(20.dp))
+        SelectMapStyle(
+            currentStyle = settings.mapConfig.style, changeStyleMap = changeMapType
+        )
+        Spacer(
+            modifier = Modifier.height(20.dp)
+        )
+        SelectMapWeight(
+            currentWeightMap = settings.mapConfig.weight, changeWeight = changeWeight
+        )
+        Spacer(
+            modifier = Modifier.height(20.dp)
+        )
         SelectMapColor(
-            currentColor = Color(viewModel.settings.polyLineColor),
+            currentColor = Color(
+                settings.mapConfig.colorValue
+            ),
             showDialogColor = { changeVisibleDialog(true) }
         )
     }

@@ -25,10 +25,7 @@ object Constants {
      */
     const val USERID_FIELD = "userID"
     const val SETTINGS_COLLECTION = "settings"
-    const val MAP_STYLE_FIELD = "mapType"
     const val METRICS_FIELD = "metrics"
-    const val POLYLINE_COLOR_FIELD = "polyLineColor"
-    const val POLYLINE_WIDTH_FIELD = "polyLineWidth"
     const val PROFILES_COLLECTION = "profiles"
     const val AGE_FIELD = "age"
     const val GENDER_FIELD = "gender"
@@ -42,4 +39,5 @@ object Constants {
     const val TIME_FIELD = "timeRunInMillis"
     const val SPEED_FIELD = "avgSpeedInMeters"
     const val POLYLINES_FIELD = "listPolyLine"
+    const val MAP_CONFIG = "mapConfig"
 }

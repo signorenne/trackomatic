@@ -44,7 +44,7 @@ fun SessionsContent(
                             caloriesBurned = s.caloriesBurned,
                             listPolyLine = s.listPolyLine,
                             timestamp = s.timestamp,
-                            mapType = s.mapType,
+                            mapConfig = s.mapConfig,
                             sessionID = s.sessionID,
                             userID = s.userID
                         )

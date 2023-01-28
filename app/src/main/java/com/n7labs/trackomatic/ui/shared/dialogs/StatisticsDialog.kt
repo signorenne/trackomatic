@@ -49,10 +49,10 @@ fun DialogStatistics(
             Column {
                 Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(.5f)) {
                     GMap(
-                        mapType = session.mapType,
+                        mapType = session.mapConfig.style,
                         polyData = session.listPolyLine!!.toLatLng(),
-                        polyLineWidth = PolyLineWidthType.BIG,
-                        polyLineColor = Color.Red
+                        polyLineWidth = session.mapConfig.weight,
+                        polyLineColor = Color(session.mapConfig.colorValue)
                     )
                 }
                 Column(modifier = Modifier.fillMaxSize()) {

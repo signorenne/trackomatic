@@ -41,10 +41,8 @@ fun ToMScreen(
         is Response.Loading -> ProgressBar()
         is Response.Success ->  {
             if (response.data != null) {
-                viewModel.settings.mapType = response.data.mapType
+                viewModel.settings.mapConfig = response.data.mapConfig
                 viewModel.settings.metrics = response.data.metrics
-                viewModel.settings.polyLineColor = response.data.polyLineColor
-                viewModel.settings.polyLineWidth = response.data.polyLineWidth
             }
         }
         is Response.Failure -> Log.d("Male", response.e.toString())
@@ -80,7 +78,7 @@ fun ToMScreen(
                 cameraPositionState = cameraPositionState,
                 properties = MapProperties(
                     isMyLocationEnabled = true,
-                    mapType = viewModel.settings.mapType,
+                    mapType = viewModel.settings.mapConfig.style,
                 ),
                 uiSettings = MapUiSettings(
                     compassEnabled = false,
@@ -100,8 +98,8 @@ fun ToMScreen(
                     polyData!!.forEach {
                         Polyline(
                             points = it,
-                            width = viewModel.settings.polyLineWidth.value,
-                            color = Color(viewModel.settings.polyLineColor)
+                            width = viewModel.settings.mapConfig.weight.value,
+                            color = Color(viewModel.settings.mapConfig.colorValue)
                         )
                     }
 //                } else {

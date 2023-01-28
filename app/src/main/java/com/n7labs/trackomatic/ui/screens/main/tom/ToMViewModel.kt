@@ -110,7 +110,7 @@ class ToMViewModel @Inject constructor(
         insertSessionResponse = Response.Loading
 
         val weight = profile!!.weight
-        val mapType = settings!!.mapType
+        val mapType = settings!!.mapConfig.style
         val currentTime = System.currentTimeMillis()
 
         val lastPolyData = polyData.value!!.first()
@@ -132,7 +132,11 @@ class ToMViewModel @Inject constructor(
             timeRunInMillis = timeRun.value,
             caloriesBurned = if (caloriesBurned.isNaN()) 0.0 else caloriesBurned,
             listPolyLine = geoPoints,
-            mapType = mapType,
+            mapConfig = MapConfig(
+                settings.mapConfig.style,
+                settings.mapConfig.weight,
+                settings.mapConfig.colorValue
+            ),
             timestamp = currentTime,
         )
         insertSessionResponse = insertSession(session)

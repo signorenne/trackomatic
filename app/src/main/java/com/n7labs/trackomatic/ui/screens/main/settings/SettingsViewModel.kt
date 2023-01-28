@@ -39,30 +39,7 @@ class SettingsViewModel @Inject constructor(
     var settingsResponse by mutableStateOf<SettingsResponse>(Response.Loading)
         private set
 
-    // Current values, init at default waiting for firebase data
-    val settings by mutableStateOf<Settings>(Settings())
-
-    fun changeMetrics(metricType: MetricType) {
-        settings.metrics = metricType
-        updateSettings(settings)
-    }
-
-    fun changeWeight(polyLineWidthType: PolyLineWidthType) {
-        settings.polyLineWidth = polyLineWidthType
-        updateSettings(settings)
-    }
-
-    fun changeMapType(mapType: MapType) {
-        settings.mapType = mapType
-        updateSettings(settings)
-    }
-
-    fun changeColorMap(color: Color) {
-        settings.polyLineColor = color.toArgb()
-        updateSettings(settings)
-    }
-
-    private fun updateSettings(settings: Settings) = viewModelScope.launch {
+    fun updateSettings(settings: Settings) = viewModelScope.launch {
         saveSettings(settings)
     }
 
