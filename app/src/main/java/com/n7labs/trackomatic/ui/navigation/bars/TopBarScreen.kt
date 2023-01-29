@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.n7labs.trackomatic.ui.theme.ColorPalette
-import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @Composable
 fun TopBarScreen(navController: NavHostController) {

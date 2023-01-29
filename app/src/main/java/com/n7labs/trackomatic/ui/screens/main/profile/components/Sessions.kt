@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.domain.repository.Sessions
 import com.n7labs.trackomatic.ui.screens.main.profile.ProfileViewModel
-import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 
 @Composable
 fun Sessions(

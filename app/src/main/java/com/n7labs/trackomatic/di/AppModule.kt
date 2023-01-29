@@ -13,18 +13,14 @@ import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
+import com.google.firebase.storage.FirebaseStorage
+import com.google.firebase.storage.ktx.storage
 import com.n7labs.trackomatic.R
 import com.n7labs.trackomatic.core.Constants.SIGN_IN_REQUEST
 import com.n7labs.trackomatic.core.Constants.SIGN_UP_REQUEST
-import com.n7labs.trackomatic.data.repository.MyAuthRepository
-import com.n7labs.trackomatic.data.repository.MyProfileRepository
-import com.n7labs.trackomatic.data.repository.MySessionRepository
-import com.n7labs.trackomatic.data.repository.MySettingsRepository
+import com.n7labs.trackomatic.data.repository.*
 import com.n7labs.trackomatic.domain.adapters.FirestoreAdapter
-import com.n7labs.trackomatic.domain.repository.AuthRepository
-import com.n7labs.trackomatic.domain.repository.ProfileRepository
-import com.n7labs.trackomatic.domain.repository.SessionRepository
-import com.n7labs.trackomatic.domain.repository.SettingsRepository
+import com.n7labs.trackomatic.domain.repository.*
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,12 +28,18 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Named
 
+/**
+ * DI for firebase and repositories
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 class AppModule {
 
     @Provides
     fun provideFirebaseAuth() = Firebase.auth
+
+    @Provides
+    fun provideFirebaseStorage() =  Firebase.storage
 
     @Provides
     fun provideFirebaseFirestore() = Firebase.firestore
@@ -144,6 +146,13 @@ class AppModule {
         auth = auth,
         firestore = firestore,
         adapter = adapter
+    )
+
+    @Provides
+    fun provideImageRepository(
+        storage: FirebaseStorage,
+    ): ImageRepository = MyImageRepository(
+        storage = storage,
     )
 
 }

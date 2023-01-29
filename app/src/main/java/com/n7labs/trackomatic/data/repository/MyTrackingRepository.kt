@@ -13,19 +13,13 @@ class MyTrackingRepository(
     override val lastLocationSaved: Flow<List<List<LatLng>>> = locationDataSource.lastLocationSaved
     override val stateTracking: Flow<TrackingState> = locationDataSource.stateTracking
     override val timeTracking: Flow<Long> = locationDataSource.timeTracking
-
-
     override fun addNewLocation(newLocation: LatLng) =
         locationDataSource.addNewLocation(newLocation)
-
     override fun changeStateTracking(newState: TrackingState) =
         locationDataSource.changeStateTracking(newState)
-
     override fun changeTimeTracking(newTime: Long) =
         locationDataSource.changeTimeTracking(newTime)
-
     override fun addEmptyList() = locationDataSource.addEmptyList()
-
     override fun clearValues() = locationDataSource.clearValues()
 
 }

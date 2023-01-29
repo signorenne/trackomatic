@@ -1,5 +1,8 @@
 package com.n7labs.trackomatic.ui.screens.main.tom
 
+import android.graphics.Bitmap
+import android.net.Uri
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -8,10 +11,8 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.GeoPoint
 import com.google.maps.android.SphericalUtil
 import com.n7labs.trackomatic.domain.model.*
-import com.n7labs.trackomatic.domain.repository.InsertSessionResponse
-import com.n7labs.trackomatic.domain.repository.ProfileResponse
-import com.n7labs.trackomatic.domain.repository.SettingsResponse
-import com.n7labs.trackomatic.domain.repository.TrackingRepository
+import com.n7labs.trackomatic.domain.repository.*
+import com.n7labs.trackomatic.domain.usecase.images.InsertImage
 import com.n7labs.trackomatic.domain.usecase.profile.GetProfile
 import com.n7labs.trackomatic.domain.usecase.session.InsertSession
 import com.n7labs.trackomatic.domain.usecase.setting.GetSettings
@@ -22,7 +23,9 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
 import javax.inject.Inject
+
 
 @HiltViewModel
 class ToMViewModel @Inject constructor(
@@ -30,12 +33,15 @@ class ToMViewModel @Inject constructor(
     private val getProfile: GetProfile,
     private val getSettings: GetSettings,
     private val insertSession: InsertSession,
+    private val insertImage: InsertImage
 ): ViewModel() {
 
     /**
      * Responses
      */
     var insertSessionResponse by mutableStateOf<InsertSessionResponse>(Response.Success(false))
+        private set
+    var insertImageResponse by mutableStateOf<ImageAddResponse>(Response.Success(null))
         private set
 
     /**
@@ -105,9 +111,20 @@ class ToMViewModel @Inject constructor(
     fun changeAnimation(isEnable: Boolean) {
         isEnableAnimation = isEnable
     }
-    fun submitSession() = viewModelScope.launch {
+
+    fun submitImage(bitmap: Bitmap) = viewModelScope.launch {
+        insertImageResponse = Response.Loading
+
+        val baos = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, baos)
+        val data: ByteArray = baos.toByteArray()
+
+        insertImageResponse = insertImage(data)
+    }
+    fun submitSession(uri: Uri) = viewModelScope.launch {
 
         insertSessionResponse = Response.Loading
+        insertImageResponse = Response.Loading
 
         val weight = profile!!.weight
         val mapType = settings!!.mapConfig.style
@@ -137,8 +154,13 @@ class ToMViewModel @Inject constructor(
                 settings.mapConfig.weight,
                 settings.mapConfig.colorValue
             ),
+            uri = uri.toString(),
             timestamp = currentTime,
         )
+
+        Log.d("GAGA1", "VIEWM")
+        Log.d("GAGA1", session.toString())
+
         insertSessionResponse = insertSession(session)
     }
 }

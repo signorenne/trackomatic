@@ -13,9 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.domain.model.types.MetricType
-import com.n7labs.trackomatic.ui.screens.main.settings.SettingsViewModel
 import com.n7labs.trackomatic.ui.shared.fields.SelectOptionConfig
-import com.n7labs.trackomatic.ui.shared.text.TitleText
 import com.n7labs.trackomatic.ui.theme.TextPalette
 
 

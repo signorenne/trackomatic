@@ -13,7 +13,6 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.*
 import com.n7labs.trackomatic.domain.model.MapConfig
-import com.n7labs.trackomatic.ui.screens.main.settings.SettingsViewModel
 
 fun LatLngBounds.Builder.includeAll(points: List<LatLng>): LatLngBounds.Builder {
     points.forEach(::include)

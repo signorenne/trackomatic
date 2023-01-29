@@ -1,11 +1,13 @@
 package com.n7labs.trackomatic.domain.adapters
 
 import com.n7labs.trackomatic.core.Constants
-import com.n7labs.trackomatic.domain.model.MapConfig
 import com.n7labs.trackomatic.domain.model.Session
 import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.domain.model.UserProfile
 
+/**
+ * Helps repositories to map data to be consumed by firebase
+ */
 class FirestoreAdapter {
 
     operator fun invoke(session: Session, sessionID: String, userID: String) = hashMapOf(
@@ -15,13 +17,14 @@ class FirestoreAdapter {
         Constants.TIME_FIELD to session.timeRunInMillis,
         Constants.SPEED_FIELD to session.avgSpeedInMeters,
         Constants.POLYLINES_FIELD to session.listPolyLine,
-        Constants.MAP_CONFIG to session.mapConfig,
-        Constants.SESSION_ID to sessionID,
+        Constants.MAP_CONFIG_FIELD to session.mapConfig,
+        Constants.URI_FIELD to session.uri,
+        Constants.SESSION_ID_FIELD to sessionID,
         Constants.USERID_FIELD to userID,
     )
 
     operator fun invoke(setting: Settings, userID: String) = hashMapOf(
-        Constants.MAP_CONFIG to setting.mapConfig,
+        Constants.MAP_CONFIG_FIELD to setting.mapConfig,
         Constants.METRICS_FIELD to setting.metrics,
         Constants.USERID_FIELD to userID,
     )

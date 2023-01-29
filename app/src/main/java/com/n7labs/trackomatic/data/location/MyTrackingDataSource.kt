@@ -1,6 +1,5 @@
 package com.n7labs.trackomatic.data.location
 
-import android.util.Log
 import com.google.android.gms.maps.model.LatLng
 import com.n7labs.trackomatic.data.services.SharedLocationManager
 import com.n7labs.trackomatic.domain.model.TrackingState
@@ -20,9 +19,7 @@ class MyTrackingDataSource(
     override val stateTracking: Flow<TrackingState> = _stateTracking
     override val timeTracking: Flow<Long> = _timeTracking
 
-
     override fun addNewLocation(newLocation: LatLng) {
-        Log.d("LOCATIONS", newLocation.toString())
         val oldList = _listLocationsSaved.value.toMutableList()
         val indexLast = oldList.lastIndex
         oldList[indexLast] = oldList[indexLast] + newLocation
@@ -46,6 +43,4 @@ class MyTrackingDataSource(
         _listLocationsSaved.value = listOf(emptyList())
         _timeTracking.value = 0L
     }
-
-
 }

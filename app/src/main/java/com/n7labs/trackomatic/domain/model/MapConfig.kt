@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.toArgb
 import com.google.maps.android.compose.MapType
 import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
 import kotlinx.parcelize.Parcelize
-
 @Parcelize
 data class MapConfig(
     var style: MapType = MapType.NORMAL,

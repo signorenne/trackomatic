@@ -8,20 +8,12 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:140337565957:android:f4378849e1e269e799276c",
+        "mobilesdk_app_id": "1:140337565957:android:d0313098c55ba37899276c",
         "android_client_info": {
           "package_name": "com.n7labs.trackomatic"
         }
       },
       "oauth_client": [
-        {
-          "client_id": "140337565957-fn0jclstit84v0i6vf8e3kdudlg8c1rc.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.n7labs.trackomatic",
-            "certificate_hash": "e239a2dac6bbd421f029ded6bcc8124994ce74b3"
-          }
-        },
         {
           "client_id": "140337565957-2q4vquki6ul7ahc5a59to2142nvteoko.apps.googleusercontent.com",
           "client_type": 3

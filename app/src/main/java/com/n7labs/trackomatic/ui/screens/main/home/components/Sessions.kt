@@ -18,6 +18,19 @@ fun Sessions(
             if (response.data != null)
                 sessionContent(response.data)
         }
-        is Response.Failure -> Log.d("Male", response.e.toString())
+        is Response.Failure -> Log.d("CCC", response.e.toString())
     }
+
+    when(val response = viewModel.deleteSessionResponse) {
+        is Response.Loading -> ProgressBar()
+        is Response.Success ->  {}
+        is Response.Failure -> Log.d("CCC", response.e.toString())
+    }
+
+    when(val response = viewModel.deleteImageResponse) {
+        is Response.Loading -> ProgressBar()
+        is Response.Success ->  {}
+        is Response.Failure -> Log.d("CCC", response.e.toString())
+    }
+
 }

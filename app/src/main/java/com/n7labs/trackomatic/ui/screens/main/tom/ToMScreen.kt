@@ -17,13 +17,14 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.*
 import com.n7labs.trackomatic.core.*
-import com.n7labs.trackomatic.data.services.TrackingServices
+import com.n7labs.trackomatic.data.location.TrackingServices
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.ui.screens.main.tom.components.ButtonsServices
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 import com.n7labs.trackomatic.ui.shared.dialogs.SaveDialog
-import com.n7labs.trackomatic.ui.theme.ColorPalette
 import com.n7labs.trackomatic.ui.theme.TextPalette
+import com.smarttoolfactory.screenshot.ScreenshotBox
+import com.smarttoolfactory.screenshot.rememberScreenshotState
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -37,9 +38,11 @@ fun ToMScreen(
      * Used to handle recomposition based on responses
      */
 
-    when(val response = viewModel.settingsResponse) {
+    val applicationContext = LocalContext.current.applicationContext
+
+    when (val response = viewModel.settingsResponse) {
         is Response.Loading -> ProgressBar()
-        is Response.Success ->  {
+        is Response.Success -> {
             if (response.data != null) {
                 viewModel.settings.mapConfig = response.data.mapConfig
                 viewModel.settings.metrics = response.data.metrics
@@ -48,7 +51,26 @@ fun ToMScreen(
         is Response.Failure -> Log.d("Male", response.e.toString())
     }
 
-    val applicationContext = LocalContext.current.applicationContext
+    when (val response = viewModel.insertImageResponse) {
+        is Response.Loading -> {}
+        is Response.Success -> {
+            if (response.data != null) {
+                viewModel.submitSession(response.data)
+                TrackingServices.finishServices(applicationContext)
+            }
+        }
+        is Response.Failure -> Log.d("Male", response.e.toString())
+    }
+
+    when (val response = viewModel.insertSessionResponse) {
+        is Response.Loading -> {}
+        is Response.Success -> {
+            if (response.data != null) {
+               // navToHomeScreen()
+            }
+        }
+        is Response.Failure -> Log.d("Male", response.e.toString())
+    }
 
     val (isDialogShow, changeVisibleDialog) = rememberSaveable {
         mutableStateOf(false)
@@ -66,33 +88,38 @@ fun ToMScreen(
         }
     }
 
+    val screenshotState = rememberScreenshotState()
+
     Column(
         modifier = Modifier.fillMaxSize(1f),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(modifier = Modifier
-            .fillMaxHeight(0.7f)
-        ) {
-            GoogleMap(
-                modifier = Modifier.fillMaxSize(),
-                cameraPositionState = cameraPositionState,
-                properties = MapProperties(
-                    isMyLocationEnabled = true,
-                    mapType = viewModel.settings.mapConfig.style,
-                ),
-                uiSettings = MapUiSettings(
-                    compassEnabled = false,
-                    //rotationGesturesEnabled = false,
-                    //scrollGesturesEnabled = false,
-                    //scrollGesturesEnabledDuringRotateOrZoom = false,
-                    mapToolbarEnabled = false,
-                    myLocationButtonEnabled = false,
-                    zoomControlsEnabled = false,
-                    //zoomGesturesEnabled = false,
-                    tiltGesturesEnabled = false,
-                    indoorLevelPickerEnabled = false,
-                )
+        ScreenshotBox(screenshotState = screenshotState) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight(0.7f)
             ) {
+
+                GoogleMap(
+                    modifier = Modifier.fillMaxSize(),
+                    cameraPositionState = cameraPositionState,
+                    properties = MapProperties(
+                        isMyLocationEnabled = true,
+                        mapType = viewModel.settings.mapConfig.style,
+                    ),
+                    uiSettings = MapUiSettings(
+                        compassEnabled = false,
+                        //rotationGesturesEnabled = false,
+                        //scrollGesturesEnabled = false,
+                        //scrollGesturesEnabledDuringRotateOrZoom = false,
+                        mapToolbarEnabled = false,
+                        myLocationButtonEnabled = false,
+                        zoomControlsEnabled = false,
+                        //zoomGesturesEnabled = false,
+                        tiltGesturesEnabled = false,
+                        indoorLevelPickerEnabled = false,
+                    )
+                ) {
 //                if (listPolyline.size != polyData!!.size) {
 //                    listPolyline.clear()
                     polyData!!.forEach {
@@ -109,8 +136,10 @@ fun ToMScreen(
 //                        color = Color(viewModel.settings.polyLineColor)
 //                    ) }
 //                }
+                }
             }
         }
+
         Box(modifier = Modifier.fillMaxHeight()) {
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -127,11 +156,26 @@ fun ToMScreen(
                     ButtonsServices(
                         actionServices = { action ->
                             when (action) {
-                                TrackingActions.START -> TrackingServices.startServicesOrResume(applicationContext)
-                                TrackingActions.RESUME -> TrackingServices.pauseServices(applicationContext)
+                                TrackingActions.START -> TrackingServices.startServicesOrResume(
+                                    applicationContext
+                                )
+                                TrackingActions.RESUME -> TrackingServices.pauseServices(
+                                    applicationContext
+                                )
                                 TrackingActions.SAVED -> {
                                     TrackingServices.pauseServices(applicationContext)
                                     viewModel.changeAnimation(false)
+                                    val bounds = LatLngBounds.builder().apply {
+                                        polyData!!.forEach { list ->
+                                            list.forEach { latLng ->
+                                                include(latLng)
+                                            }
+                                        }
+                                    }.build()
+                                    val cameraUpdate =
+                                        CameraUpdateFactory.newLatLngBounds(bounds, 500, 500, 10)
+                                    cameraPositionState.move(cameraUpdate)
+                                    screenshotState.capture()
                                     changeVisibleDialog(true)
                                 }
                             }
@@ -143,29 +187,19 @@ fun ToMScreen(
         }
     }
 
-    if(isDialogShow) {
+    if (isDialogShow) {
         SaveDialog(
             hiddenDialog = {
                 changeVisibleDialog(false)
             },
             saveSession = {
-                val bounds = LatLngBounds.builder().apply {
-                    polyData!!.forEach { list ->
-                        list.forEach { latLng ->
-                            include(latLng)
-                        }
-                    }
-                }.build()
-                val cameraUpdate = CameraUpdateFactory.newLatLngBounds(bounds, 500, 500, 10)
-                cameraPositionState.move(cameraUpdate)
-                viewModel.submitSession()
-                TrackingServices.finishServices(applicationContext)
-                navToHomeScreen()
+                viewModel.submitImage(screenshotState.bitmap!!)
             },
             deleteSession = {
                 TrackingServices.finishServices(applicationContext)
             },
-            cancel = { }
+            cancel = {
+            }
         )
     }
 }

@@ -2,7 +2,6 @@ package com.n7labs.trackomatic.domain.model
 
 import android.os.Parcelable
 import com.google.firebase.firestore.GeoPoint
-import com.google.maps.android.compose.MapType
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.RawValue
 
@@ -15,6 +14,7 @@ data class Session(
     val listPolyLine: @RawValue List<GeoPoint>? = null,
     val timestamp: Long = System.currentTimeMillis(),
     val mapConfig: MapConfig = MapConfig(),
+    val uri: String? = null,
     val sessionID: String? = null,
     val userID: String? = null
 ): Parcelable

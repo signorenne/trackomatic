@@ -1,12 +1,13 @@
 package com.n7labs.trackomatic.ui.shared.dialogs
 
 import android.content.Context
+import android.net.Uri
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -20,7 +21,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.github.skydoves.colorpicker.compose.rememberColorPickerController
-import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
 import com.n7labs.trackomatic.core.*
@@ -28,12 +28,11 @@ import com.n7labs.trackomatic.domain.model.Session
 import com.n7labs.trackomatic.domain.model.types.MetricType
 import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
 
-
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DialogStatistics(
     hiddenDialog: () -> Unit,
-    deleteSession: (sessionID: String) -> Unit,
+    deleteSession: (id: String, uri: String) -> Unit,
     session: Session,
     metricType: MetricType,
     modifier: Modifier = Modifier,
@@ -71,7 +70,11 @@ fun DialogStatistics(
                     ) {
                         Button(
                             onClick = {
-                                deleteSession(session.sessionID!!)
+                                Log.d("GAGA1", "H1")
+                                Log.d("GAGA1", session.sessionID!!)
+                                Log.d("GAGA1", session.toString())
+                                deleteSession(session.sessionID!!, session.uri!!)
+                                Log.d("GAGA1", "H2")
                                 hiddenDialog()
                             }
                         ) {

@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.sp
 import com.google.maps.android.compose.MapType
 import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
-import com.n7labs.trackomatic.ui.screens.main.settings.SettingsViewModel
 import com.n7labs.trackomatic.ui.shared.dialogs.DialogColorPicker
 import com.n7labs.trackomatic.ui.shared.fields.SelectOptionConfig
 import com.n7labs.trackomatic.ui.theme.TextPalette

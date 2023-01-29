@@ -1,5 +1,6 @@
 package com.n7labs.trackomatic.ui.screens.main.home.components
 
+import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,7 +17,7 @@ import com.n7labs.trackomatic.ui.shared.dialogs.DialogStatistics
 fun SessionsContent(
     sessions: Sessions,
     metricType: MetricType,
-    deleteSession: (sessionID: String) -> Unit,
+    deleteSession: (id: String, uri: String) -> Unit,
 ) {
 
     val (isDialogShow, changeVisibleDialog) = rememberSaveable {
@@ -45,6 +46,7 @@ fun SessionsContent(
                             listPolyLine = s.listPolyLine,
                             timestamp = s.timestamp,
                             mapConfig = s.mapConfig,
+                            uri = s.uri,
                             sessionID = s.sessionID,
                             userID = s.userID
                         )

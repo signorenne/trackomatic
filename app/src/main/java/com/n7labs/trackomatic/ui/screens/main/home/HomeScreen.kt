@@ -4,30 +4,32 @@ import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
 import com.n7labs.trackomatic.domain.model.Response
-import com.n7labs.trackomatic.domain.model.Session
+import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.ui.screens.main.home.components.Sessions
 import com.n7labs.trackomatic.ui.screens.main.home.components.SessionsContent
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
-import com.n7labs.trackomatic.ui.shared.dialogs.DialogStatistics
 
 @Composable
 @ExperimentalCoilApi
 fun HomeScreen(
     viewModel: HomeViewModel,
 ) {
-    Log.d("MARIO", "HOME")
+
+    val settings by remember { mutableStateOf(Settings()) }
+
     when(val response = viewModel.settingsResponse) {
         is Response.Loading -> ProgressBar()
         is Response.Success ->  {
             if (response.data != null) {
-                viewModel.settings.mapConfig = response.data.mapConfig
-                viewModel.settings.metrics = response.data.metrics
+                settings.mapConfig = response.data.mapConfig
+                settings.metrics = response.data.metrics
             }
         }
         is Response.Failure -> Log.d("Male", response.e.toString())
@@ -41,9 +43,10 @@ fun HomeScreen(
             sessionContent = { sessions ->
                 SessionsContent(
                     sessions = sessions,
-                    metricType = viewModel.settings.metrics,
-                    deleteSession = { sessionID ->
-                        viewModel.deleteSession(sessionID)
+                    metricType = settings.metrics,
+                    deleteSession = { id, uri ->
+                        viewModel.dImage(uri)
+                        viewModel.dSession(id)
                     }
                 )
             }

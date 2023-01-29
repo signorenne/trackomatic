@@ -1,4 +1,4 @@
-package com.n7labs.trackomatic.data.services
+package com.n7labs.trackomatic.data.location
 
 import android.content.Context
 import android.content.Intent
@@ -9,6 +9,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.n7labs.trackomatic.data.services.NotificationHelper
 import com.n7labs.trackomatic.domain.model.TrackingState
 import com.n7labs.trackomatic.domain.repository.TrackingRepository
 import dagger.hilt.android.AndroidEntryPoint

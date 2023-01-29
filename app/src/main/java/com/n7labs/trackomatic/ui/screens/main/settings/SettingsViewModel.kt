@@ -3,16 +3,11 @@ package com.n7labs.trackomatic.ui.screens.main.settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.maps.android.compose.MapType
 import com.n7labs.trackomatic.domain.events.HomeUIEvent
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.domain.model.Settings
-import com.n7labs.trackomatic.domain.model.types.MetricType
-import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
 import com.n7labs.trackomatic.domain.repository.RevokeAccessResponse
 import com.n7labs.trackomatic.domain.repository.SettingsResponse
 import com.n7labs.trackomatic.domain.repository.SignOutResponse

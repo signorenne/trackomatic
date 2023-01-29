@@ -10,10 +10,10 @@ import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FieldValue.serverTimestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.n7labs.trackomatic.core.Constants
-import com.n7labs.trackomatic.core.Constants.CREATED_AT
-import com.n7labs.trackomatic.core.Constants.DISPLAY_NAME
-import com.n7labs.trackomatic.core.Constants.EMAIL
-import com.n7labs.trackomatic.core.Constants.PHOTO_URL
+import com.n7labs.trackomatic.core.Constants.CREATED_AT_FIELD
+import com.n7labs.trackomatic.core.Constants.DISPLAY_NAME_FIELD
+import com.n7labs.trackomatic.core.Constants.EMAIL_FIELD
+import com.n7labs.trackomatic.core.Constants.PHOTO_URL_FIELD
 import com.n7labs.trackomatic.core.Constants.SIGN_IN_REQUEST
 import com.n7labs.trackomatic.core.Constants.SIGN_UP_REQUEST
 import com.n7labs.trackomatic.domain.adapters.FirestoreAdapter
@@ -142,10 +142,10 @@ class MyAuthRepository @Inject constructor(
      * firebase auth stores
      */
     private fun FirebaseUser.toUser() = mapOf(
-        DISPLAY_NAME to displayName,
-        EMAIL to email,
-        PHOTO_URL to photoUrl?.toString(),
-        CREATED_AT to serverTimestamp()
+        DISPLAY_NAME_FIELD to displayName,
+        EMAIL_FIELD to email,
+        PHOTO_URL_FIELD to photoUrl?.toString(),
+        CREATED_AT_FIELD to serverTimestamp()
     )
 
     private suspend fun setupRecords() {
@@ -172,7 +172,7 @@ class MyAuthRepository @Inject constructor(
     override suspend fun fireRevokeAccess(): RevokeAccessResponse {
         return try {
             auth.currentUser?.apply {
-                firestore.collection(Constants.USERS).document(uid).delete().await()
+                firestore.collection(Constants.USERS_COLLECTION).document(uid).delete().await()
                 signInClient.revokeAccess().await()
                 oneTapClient.signOut().await()
                 delete().await()

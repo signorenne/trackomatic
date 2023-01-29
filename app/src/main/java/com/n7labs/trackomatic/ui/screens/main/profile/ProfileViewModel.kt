@@ -10,6 +10,7 @@ import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.domain.repository.SessionResponse
 import com.n7labs.trackomatic.domain.repository.SettingsResponse
+import com.n7labs.trackomatic.domain.usecase.session.GetSessionsByDate
 import com.n7labs.trackomatic.domain.usecase.setting.GetSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -18,7 +19,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val sessionRepository: MySessionRepository,
+    private val getSessionsByDate: GetSessionsByDate,
     private val getSettings: GetSettings
 ): ViewModel() {
 
@@ -28,24 +29,21 @@ class ProfileViewModel @Inject constructor(
     var settingsResponse by mutableStateOf<SettingsResponse>(Response.Loading)
         private set
 
-    // Current values, init at default waiting for firebase data
-    val settings by mutableStateOf<Settings>(Settings())
-
     init {
-        loadSetting()
-        getSessions()
+        gSetting()
+        gSessions()
     }
 
 
     // Keeps updating data on change see profile repo
-    private fun loadSetting() = viewModelScope.launch {
+    private fun gSetting() = viewModelScope.launch {
         getSettings().collect { response ->
             settingsResponse = response
         }
     }
 
-    private fun getSessions() = viewModelScope.launch {
-        sessionRepository.getListSessionsByTimestamp().collect { response ->
+    private fun gSessions() = viewModelScope.launch {
+        getSessionsByDate().collect { response ->
             sessionsResponse = response
         }
     }
