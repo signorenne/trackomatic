@@ -41,6 +41,7 @@ fun NavGraphBuilder.mainNavGraph(
                                 popUpTo(Graph.MAIN) {
                                     inclusive = true
                                 }
+                                launchSingleTop = true
                             }
                         }
                     )

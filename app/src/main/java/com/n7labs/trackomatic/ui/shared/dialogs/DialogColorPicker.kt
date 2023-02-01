@@ -60,7 +60,8 @@ private fun BodySelectColor(
             HsvColorPicker(
                 modifier = Modifier
                     .padding(10.dp)
-                    .weight(.5f),
+                    .weight(.5f)
+                    .fillMaxHeight(),
                 controller = controller,
                 onColorChanged = { colorEnvelope: ColorEnvelope ->
                     textColor = colorEnvelope.hexCode

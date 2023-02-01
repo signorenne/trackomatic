@@ -2,10 +2,11 @@ package com.n7labs.trackomatic.ui.screens.main.tom
 
 import android.graphics.Bitmap
 import android.net.Uri
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.GeoPoint
@@ -58,9 +59,6 @@ class ToMViewModel @Inject constructor(
     var settingsResponse by mutableStateOf<SettingsResponse>(Response.Loading)
         private set
 
-    // Current values, init at default waiting for firebase data
-    val settings by mutableStateOf<Settings>(Settings())
-
     init {
         loadProfile()
         loadSetting()
@@ -112,38 +110,35 @@ class ToMViewModel @Inject constructor(
         isEnableAnimation = isEnable
     }
 
-    fun submitImage(bitmap: Bitmap) = viewModelScope.launch {
+    fun submitImage(bitmap: ImageBitmap) = viewModelScope.launch {
         insertImageResponse = Response.Loading
 
         val baos = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, baos)
+        bitmap.asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 100, baos)
         val data: ByteArray = baos.toByteArray()
 
         insertImageResponse = insertImage(data)
     }
-    fun submitSession(uri: Uri) = viewModelScope.launch {
 
-        insertSessionResponse = Response.Loading
-        insertImageResponse = Response.Loading
-
+    fun genSession(
+        settings: Settings = Settings(),
+        uri: Uri? = null
+    ): Session {
         val weight = profile!!.weight
-        val mapType = settings!!.mapConfig.style
         val currentTime = System.currentTimeMillis()
 
-        val lastPolyData = polyData.value!!.first()
+        val listPolylineEncode = polyData.value!!.flatten()
 
-        var distanceInMeters = SphericalUtil.computeLength(lastPolyData)
+        val distanceInMeters = SphericalUtil.computeLength(listPolylineEncode)
         val avgSpeedInMS = distanceInMeters / (timeRun.value / 1000f)
         val caloriesBurned = distanceInMeters * (weight / 1000f)
 
-
-        // Conversion from LatLng to Geopoint
         val geoPoints: MutableList<GeoPoint> = mutableListOf()
-        lastPolyData.forEach {
+        listPolylineEncode.forEach {
             geoPoints.add(GeoPoint(it.latitude, it.longitude))
         }
 
-        val session = Session(
+        return Session(
             avgSpeedInMeters = if (avgSpeedInMS.isNaN()) 0.0 else avgSpeedInMS,
             distanceInMeters = if (distanceInMeters.isNaN()) 0.0 else distanceInMeters,
             timeRunInMillis = timeRun.value,
@@ -157,10 +152,13 @@ class ToMViewModel @Inject constructor(
             uri = uri.toString(),
             timestamp = currentTime,
         )
-
-        Log.d("GAGA1", "VIEWM")
-        Log.d("GAGA1", session.toString())
-
-        insertSessionResponse = insertSession(session)
+    }
+    fun submitSession(
+        settings: Settings,
+        uri: Uri
+    ) = viewModelScope.launch {
+        insertSessionResponse = Response.Loading
+        insertImageResponse = Response.Loading
+        insertSessionResponse = insertSession(genSession(settings, uri))
     }
 }

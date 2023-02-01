@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
@@ -19,12 +20,17 @@ import com.google.maps.android.compose.*
 import com.n7labs.trackomatic.core.*
 import com.n7labs.trackomatic.data.location.TrackingServices
 import com.n7labs.trackomatic.domain.model.Response
+import com.n7labs.trackomatic.domain.model.Session
+import com.n7labs.trackomatic.domain.model.Settings
+import com.n7labs.trackomatic.ui.screens.main.settings.components.includeAll
 import com.n7labs.trackomatic.ui.screens.main.tom.components.ButtonsServices
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 import com.n7labs.trackomatic.ui.shared.dialogs.SaveDialog
 import com.n7labs.trackomatic.ui.theme.TextPalette
+import com.smarttoolfactory.screenshot.ImageResult
 import com.smarttoolfactory.screenshot.ScreenshotBox
 import com.smarttoolfactory.screenshot.rememberScreenshotState
+import kotlinx.coroutines.delay
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -39,13 +45,29 @@ fun ToMScreen(
      */
 
     val applicationContext = LocalContext.current.applicationContext
+    var sessionSaved by remember { mutableStateOf (false) }
 
-    when (val response = viewModel.settingsResponse) {
+    LaunchedEffect(key1 = sessionSaved) {
+        if (sessionSaved) {
+            navToHomeScreen()
+        }
+    }
+
+    val (isDialogShow, changeVisibleDialog) = rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var settings by remember { mutableStateOf(Settings()) }
+
+    when(val response = viewModel.settingsResponse) {
         is Response.Loading -> ProgressBar()
-        is Response.Success -> {
+        is Response.Success ->  {
             if (response.data != null) {
-                viewModel.settings.mapConfig = response.data.mapConfig
-                viewModel.settings.metrics = response.data.metrics
+                settings.mapConfig.style = response.data.mapConfig.style
+                settings.mapConfig.weight = response.data.mapConfig.weight
+                settings.mapConfig.colorValue = response.data.mapConfig.colorValue
+                settings.metrics = response.data.metrics
+                settings.userID = response.data.userID
             }
         }
         is Response.Failure -> Log.d("Male", response.e.toString())
@@ -55,7 +77,7 @@ fun ToMScreen(
         is Response.Loading -> {}
         is Response.Success -> {
             if (response.data != null) {
-                viewModel.submitSession(response.data)
+                viewModel.submitSession(settings, response.data)
                 TrackingServices.finishServices(applicationContext)
             }
         }
@@ -65,15 +87,11 @@ fun ToMScreen(
     when (val response = viewModel.insertSessionResponse) {
         is Response.Loading -> {}
         is Response.Success -> {
-            if (response.data != null) {
-               // navToHomeScreen()
+            if (response.data != false) {
+                sessionSaved = true
             }
         }
         is Response.Failure -> Log.d("Male", response.e.toString())
-    }
-
-    val (isDialogShow, changeVisibleDialog) = rememberSaveable {
-        mutableStateOf(false)
     }
 
     val servicesState by viewModel.stateTracking.collectAsState()
@@ -81,31 +99,53 @@ fun ToMScreen(
     val polyData by viewModel.polyData.collectAsState()
     val timeRun by viewModel.timeRun.collectAsState()
 
+    var bounds by remember {
+        mutableStateOf<LatLngBounds?>(null)
+    }
+
     val cameraPositionState = rememberCameraPositionState {}
     lastLocation?.let {
         LaunchedEffect(key1 = lastLocation) {
-            cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(lastLocation!!, 17.5f))
+            cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(lastLocation!!, 18f))
         }
     }
 
     val screenshotState = rememberScreenshotState()
+    val imageResult: ImageResult = screenshotState.imageState.value
+
+    LaunchedEffect(key1 = bounds) {
+        if(bounds != null) {
+            cameraPositionState.move(
+                update = CameraUpdateFactory.newLatLngBounds(
+                    bounds!!,
+                    500,
+                    500,
+                    50
+                )
+            )
+            changeVisibleDialog(true)
+            delay(1000) // must give time to update map
+            screenshotState.capture()
+            bounds = null
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize(1f),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ScreenshotBox(screenshotState = screenshotState) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight(0.7f)
-            ) {
 
+        Box(
+            modifier = Modifier
+                .fillMaxHeight(0.7f)
+        ) {
+            ScreenshotBox(screenshotState = screenshotState) {
                 GoogleMap(
                     modifier = Modifier.fillMaxSize(),
                     cameraPositionState = cameraPositionState,
                     properties = MapProperties(
                         isMyLocationEnabled = true,
-                        mapType = viewModel.settings.mapConfig.style,
+                        mapType = settings.mapConfig.style,
                     ),
                     uiSettings = MapUiSettings(
                         compassEnabled = false,
@@ -118,17 +158,16 @@ fun ToMScreen(
                         //zoomGesturesEnabled = false,
                         tiltGesturesEnabled = false,
                         indoorLevelPickerEnabled = false,
-                    )
+                    ),
                 ) {
 //                if (listPolyline.size != polyData!!.size) {
 //                    listPolyline.clear()
-                    polyData!!.forEach {
-                        Polyline(
-                            points = it,
-                            width = viewModel.settings.mapConfig.weight.value,
-                            color = Color(viewModel.settings.mapConfig.colorValue)
-                        )
-                    }
+                    Polyline(
+                        points = polyData!!.flatten(),
+                        width = settings.mapConfig.weight.value,
+                        color = Color(settings.mapConfig.colorValue)
+                    )
+
 //                } else {
 //                    polyData?.let { Polyline(
 //                        points = it.last(),
@@ -154,33 +193,36 @@ fun ToMScreen(
                 Spacer(modifier = Modifier.height(20.dp))
                 Row {
                     ButtonsServices(
+                        startEnabled = lastLocation != null,
                         actionServices = { action ->
                             when (action) {
-                                TrackingActions.START -> TrackingServices.startServicesOrResume(
-                                    applicationContext
-                                )
-                                TrackingActions.RESUME -> TrackingServices.pauseServices(
-                                    applicationContext
-                                )
-                                TrackingActions.SAVED -> {
+                                TrackingActions.START -> {
+                                    TrackingServices.startServicesOrResume(applicationContext)
+                                    viewModel.changeAnimation(true)
+                                }
+                                TrackingActions.RESUME -> {
                                     TrackingServices.pauseServices(applicationContext)
-                                    viewModel.changeAnimation(false)
-                                    val bounds = LatLngBounds.builder().apply {
-                                        polyData!!.forEach { list ->
-                                            list.forEach { latLng ->
-                                                include(latLng)
-                                            }
-                                        }
-                                    }.build()
-                                    val cameraUpdate =
-                                        CameraUpdateFactory.newLatLngBounds(bounds, 500, 500, 10)
-                                    cameraPositionState.move(cameraUpdate)
-                                    screenshotState.capture()
-                                    changeVisibleDialog(true)
+                                    viewModel.changeAnimation(true)
+                                }
+                                TrackingActions.SAVED -> {
+                                    if (polyData?.first()?.isNotEmpty() == true) {
+                                        TrackingServices.pauseServices(applicationContext)
+                                        viewModel.changeAnimation(false)
+                                        bounds = LatLngBounds.builder().includeAll(polyData!!.flatten()).build()
+//                                        cameraPositionState.move(
+//                                            update = CameraUpdateFactory.newLatLngBounds(bounds!!,50)
+//                                        )
+//                                        screenshotState.capture()
+//                                        changeVisibleDialog(true)
+                                    }
+                                    else {
+                                        TrackingServices.finishServices(applicationContext)
+                                        viewModel.changeAnimation(true)
+                                    }
                                 }
                             }
                         },
-                        servicesState = servicesState
+                        servicesState = servicesState,
                     )
                 }
             }
@@ -189,16 +231,21 @@ fun ToMScreen(
 
     if (isDialogShow) {
         SaveDialog(
+            session = viewModel.genSession(),
+            metricType = settings.metrics,
+            imageResult = imageResult,
             hiddenDialog = {
                 changeVisibleDialog(false)
             },
             saveSession = {
-                viewModel.submitImage(screenshotState.bitmap!!)
+                viewModel.submitImage(it)
             },
             deleteSession = {
                 TrackingServices.finishServices(applicationContext)
+                navToHomeScreen()
             },
             cancel = {
+                viewModel.changeAnimation(true)
             }
         )
     }

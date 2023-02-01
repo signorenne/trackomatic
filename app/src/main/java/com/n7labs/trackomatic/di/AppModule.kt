@@ -150,8 +150,10 @@ class AppModule {
 
     @Provides
     fun provideImageRepository(
+        auth: FirebaseAuth,
         storage: FirebaseStorage,
     ): ImageRepository = MyImageRepository(
+        auth = auth,
         storage = storage,
     )
 

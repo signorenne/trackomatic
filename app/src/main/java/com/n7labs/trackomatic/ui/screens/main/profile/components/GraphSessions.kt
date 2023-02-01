@@ -1,5 +1,7 @@
 package com.n7labs.trackomatic.ui.screens.main.profile.components
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
@@ -22,6 +24,7 @@ import com.n7labs.trackomatic.ui.theme.TextPalette
 import java.text.SimpleDateFormat
 import java.util.*
 
+@RequiresApi(Build.VERSION_CODES.N)
 @Composable
 fun GraphSessions(
     sessions: Sessions,
@@ -77,12 +80,29 @@ fun GraphSessions(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            val dataList = mutableListOf(1f, 1.25f, 1.5f, 1.75f, 2.0f, 2.25f, 2.5f, 3.0f) // vertical
+            val dataList = mutableListOf<Float>()
+
             val floatValue = mutableListOf<Float>()
             val datesList = mutableListOf<String>() // horizontal
 
+//            val dataList = mutableListOf(30,60,90,50,70)
+//            val floatValue = mutableListOf<Float>()
+//            val datesList = mutableListOf(2,3,4,5,6)
+
+//            dataList.forEachIndexed { index, value ->
+//
+//                floatValue.add(index = index, element = value.toFloat()/dataList.max().toFloat())
+//
+//            }
+
+            val max = sessions.maxWith(
+                Comparator.comparingDouble { it.avgSpeedInMeters }
+            ).avgSpeedInMeters.toFloat()
+
+            dataList.add(max)
+
             sessions.forEachIndexed { index, session ->
-                floatValue.add(index = index, element = session.avgSpeedInMeters.toFloat() / dataList.max())
+                floatValue.add(index = index, element = session.avgSpeedInMeters.toFloat() / max)
                 val date = Date(session.timestamp)
                 val format = SimpleDateFormat("dd/MM/yyyy")
                 datesList.add(index = index, element = format.format(date))

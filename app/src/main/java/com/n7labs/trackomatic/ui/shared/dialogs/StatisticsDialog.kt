@@ -1,32 +1,36 @@
 package com.n7labs.trackomatic.ui.shared.dialogs
 
 import android.content.Context
-import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.github.skydoves.colorpicker.compose.rememberColorPickerController
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.*
+import com.n7labs.trackomatic.R
 import com.n7labs.trackomatic.core.*
 import com.n7labs.trackomatic.domain.model.Session
 import com.n7labs.trackomatic.domain.model.types.MetricType
 import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
+import com.n7labs.trackomatic.ui.screens.main.settings.components.includeAll
+import com.n7labs.trackomatic.ui.theme.ColorPalette
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -37,55 +41,75 @@ fun DialogStatistics(
     metricType: MetricType,
     modifier: Modifier = Modifier,
 ) {
-    val controller = rememberColorPickerController()
-    controller.setWheelColor(Color.DarkGray)
 
     Dialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = hiddenDialog,
     ){
         Surface(modifier = Modifier.fillMaxSize()) {
-            Column {
-                Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(.5f)) {
+            Column(modifier =Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp)
+                        .padding(horizontal = 10.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .weight(1f)
+                ) {
                     GMap(
                         mapType = session.mapConfig.style,
                         polyData = session.listPolyLine!!.toLatLng(),
                         polyLineWidth = session.mapConfig.weight,
-                        polyLineColor = Color(session.mapConfig.colorValue)
+                        polyLineColor = Color(session.mapConfig.colorValue),
+                        alignmentButton = Alignment.BottomEnd,
                     )
                 }
-                Column(modifier = Modifier.fillMaxSize()) {
-                    TitleStatistics(
-                        fontSizeTitle = 20.sp,
-                    )
-                    InfoSession(
-                        session = session,
-                        modifier = Modifier.padding(10.dp),
-                        metricType = metricType,
-                        fontSize = 15.sp
-                    )
-                    Row(
-                        modifier = Modifier.padding(all = 8.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(.7f)
+                ) {
+                    Card(
+                        shape = MaterialTheme.shapes.small,
+                        backgroundColor = ColorPalette.grey1,
+                        modifier = Modifier
+                            .padding(all = 10.dp)
+                            .fillMaxSize(),
+                        elevation = 3.dp,
                     ) {
-                        Button(
-                            onClick = {
-                                Log.d("GAGA1", "H1")
-                                Log.d("GAGA1", session.sessionID!!)
-                                Log.d("GAGA1", session.toString())
-                                deleteSession(session.sessionID!!, session.uri!!)
-                                Log.d("GAGA1", "H2")
-                                hiddenDialog()
+                        Column() {
+                            TitleStatistics(
+                                fontSizeTitle = 20.sp,
+                            )
+                            InfoSession(
+                                session = session,
+                                modifier = Modifier.padding(10.dp),
+                                metricType = metricType,
+                                fontSize = 15.sp
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .padding(top = 20.dp)
+                                    .fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Button(
+                                    onClick = {
+                                        deleteSession(session.sessionID!!, session.uri!!)
+                                        hiddenDialog()
+                                    }
+                                ) {
+                                    Text(text = "Delete")
+                                }
+                                Spacer(modifier = Modifier.width(20.dp))
+                                OutlinedButton(
+                                    onClick = {
+                                        hiddenDialog()
+                                    }
+                                ) {
+                                    Text(text = "Quit")
+                                }
                             }
-                        ) {
-                            Text(text = "Delete")
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                hiddenDialog()
-                            }
-                        ) {
-                            Text(text = "Quit")
                         }
                     }
                 }
@@ -99,31 +123,65 @@ fun GMap(
     mapType: MapType,
     polyData: List<LatLng>,
     polyLineWidth: PolyLineWidthType,
-    polyLineColor: Color
+    polyLineColor: Color,
+    alignmentButton: Alignment,
 ) {
-    val cameraPositionState = rememberCameraPositionState {}
-//    LaunchedEffect(Unit) {
-//        cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(lastLocation!!, 17.5f))
-//    }
 
-    GoogleMap(
-        modifier = Modifier.fillMaxSize(),
-        cameraPositionState = cameraPositionState,
-        properties = MapProperties(
-            isMyLocationEnabled = true,
-            mapType = mapType,
+    var mapLoaded by remember { mutableStateOf (false) }
+
+    val cameraPositionState = remember {
+        CameraPositionState()
+    }
+
+    LaunchedEffect(key1 = mapLoaded) {
+        Log.d("PIPPO", mapLoaded.toString())
+        cameraPositionState.animate(
+            update = CameraUpdateFactory.newLatLngBounds(LatLngBounds.builder().includeAll(polyData).build(),50),
+            durationMs = 1000
         )
-    ) {
-        Polyline(
-            points = polyData,
-            width = polyLineWidth.value,
-            color = polyLineColor
-        )
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        GoogleMap(
+            modifier = Modifier.fillMaxSize(),
+            cameraPositionState = cameraPositionState,
+            properties = MapProperties(
+                isMyLocationEnabled = false,
+                mapType = mapType,
+            ),
+            uiSettings = MapUiSettings(
+                mapToolbarEnabled = false,
+                myLocationButtonEnabled = false,
+                zoomControlsEnabled = false,
+            ),
+            onMapLoaded = { mapLoaded = !mapLoaded }
+        ) {
+            Polyline(
+                points = polyData,
+                width = polyLineWidth.value,
+                color = polyLineColor
+            )
+        }
+
+        FloatingActionButton(
+            modifier = Modifier
+                .padding(10.dp)
+                .size(45.dp)
+                .align(alignmentButton),
+            onClick = { mapLoaded = !mapLoaded }
+        ) {
+            Icon(
+                painter = painterResource(
+                    id = R.drawable.ic_location
+                ),
+                contentDescription = null
+            )
+        }
     }
 }
 
 @Composable
-fun TitleStatistics(
+private fun TitleStatistics(
     fontSizeTitle: TextUnit
 ) {
     Row(
