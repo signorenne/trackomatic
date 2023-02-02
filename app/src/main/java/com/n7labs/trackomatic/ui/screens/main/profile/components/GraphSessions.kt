@@ -31,8 +31,6 @@ fun GraphSessions(
     modifier: Modifier = Modifier,
     metricType: MetricType,
 ) {
-
-
     var tTime = 0L
     var tDistance = 0.0
     var tCalories = 0.0
@@ -52,12 +50,16 @@ fun GraphSessions(
         Spacer(modifier = Modifier.height(20.dp))
         Column(modifier = modifier, verticalArrangement = Arrangement.SpaceEvenly) {
             Row(modifier = Modifier.fillMaxWidth()) {
-                TextInfo(titleInfo = "Total time",
+                TextInfo(
+                    titleInfo = "Total time",
                     valueInfo = tTime.toFullFormatTime(true),
-                    modifier = Modifier.weight(.5f))
-                TextInfo(titleInfo = "Total distance",
+                    modifier = Modifier.weight(.5f)
+                )
+                TextInfo(
+                    titleInfo = "Total distance",
                     valueInfo = tDistance.toMeters(metricType),
-                    modifier = Modifier.weight(.5f))
+                    modifier = Modifier.weight(.5f)
+                )
             }
             Spacer(modifier = Modifier.height(20.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -95,18 +97,21 @@ fun GraphSessions(
 //
 //            }
 
-            val max = sessions.maxWith(
-                Comparator.comparingDouble { it.avgSpeedInMeters }
-            ).avgSpeedInMeters.toFloat()
+            var max = 100f
+            if(sessions.isNotEmpty()) {
+                max = sessions.maxWith(
+                    Comparator.comparingDouble { it.avgSpeedInMeters }
+                ).avgSpeedInMeters.toFloat()
+
+                sessions.forEachIndexed { index, session ->
+                    floatValue.add(index = index, element = session.avgSpeedInMeters.toFloat() / max)
+                    val date = Date(session.timestamp)
+                    val format = SimpleDateFormat("dd/MM/yyyy")
+                    datesList.add(index = index, element = format.format(date))
+                }
+            }
 
             dataList.add(max)
-
-            sessions.forEachIndexed { index, session ->
-                floatValue.add(index = index, element = session.avgSpeedInMeters.toFloat() / max)
-                val date = Date(session.timestamp)
-                val format = SimpleDateFormat("dd/MM/yyyy")
-                datesList.add(index = index, element = format.format(date))
-            }
 
             BarGraph(
                 graphBarData = floatValue,
@@ -117,6 +122,14 @@ fun GraphSessions(
                 barWidth = 20.dp,
                 barColor = ColorPalette.orange,
                 barArrangement = Arrangement.SpaceEvenly
+            )
+
+            Text(
+                text = "average speed graph",
+                color = ColorPalette.Blue.medium,
+                style = MaterialTheme.typography.caption,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
             )
         }
     }
@@ -135,7 +148,7 @@ private fun TextInfo(titleInfo: String, valueInfo: String, modifier: Modifier = 
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = titleInfo,
-            color = TextPalette.light,
+            color = ColorPalette.Blue.medium,
             style = MaterialTheme.typography.caption,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center

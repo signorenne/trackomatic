@@ -12,7 +12,7 @@ import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.*
-import com.n7labs.trackomatic.domain.model.MapConfig
+import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
 
 fun LatLngBounds.Builder.includeAll(points: List<LatLng>): LatLngBounds.Builder {
     points.forEach(::include)
@@ -21,7 +21,9 @@ fun LatLngBounds.Builder.includeAll(points: List<LatLng>): LatLngBounds.Builder 
 
 @Composable
 fun MapFromConfig(
-    mapConfig: MapConfig,
+    style: MapType,
+    lineWeight: PolyLineWidthType,
+    lineColor: Color,
     modifier: Modifier = Modifier,
     context: Context = LocalContext.current,
 ) {
@@ -46,7 +48,7 @@ fun MapFromConfig(
         modifier = Modifier.height(220.dp),
         cameraPositionState = cameraPositionState,
         properties = MapProperties(
-            mapType =mapConfig.style,
+            mapType = style,
         ),
         uiSettings = MapUiSettings(
             compassEnabled = false,
@@ -61,7 +63,11 @@ fun MapFromConfig(
             indoorLevelPickerEnabled = false,
         )
     ) {
-        polyData?.let { Polyline(points = it, width = mapConfig.weight.value, color = Color(mapConfig.colorValue))  }
+        Polyline(
+            points = polyData,
+            width = lineWeight.value,
+            color = lineColor
+        )
     }
 }
 

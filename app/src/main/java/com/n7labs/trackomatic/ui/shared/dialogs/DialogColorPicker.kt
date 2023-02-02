@@ -8,14 +8,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.github.skydoves.colorpicker.compose.ColorEnvelope
 import com.github.skydoves.colorpicker.compose.ColorPickerController
 import com.github.skydoves.colorpicker.compose.HsvColorPicker
 import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 import com.n7labs.trackomatic.ui.theme.ColorPalette
+import com.smarttoolfactory.screenshot.ImageResult
 
 @Composable
 fun DialogColorPicker(
@@ -23,7 +29,7 @@ fun DialogColorPicker(
     changeColor: (Color) -> Unit,
 ) {
     val controller = rememberColorPickerController()
-    controller.setWheelColor(Color.DarkGray)
+    controller.setWheelColor(ColorPalette.grey1)
 
     AlertDialog(
         onDismissRequest = hiddenDialog,
@@ -52,30 +58,23 @@ private fun BodySelectColor(
     var textColor by remember { mutableStateOf("") }
 
     Column {
-        Text(
-            text = "Select color",
-            style = MaterialTheme.typography.h6,
-            modifier = Modifier.align(Alignment.CenterHorizontally))
-        Row {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "Select color",
+                style = MaterialTheme.typography.h6,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
             HsvColorPicker(
                 modifier = Modifier
-                    .padding(10.dp)
-                    .weight(.5f)
-                    .fillMaxHeight(),
+                    .size(250.dp)
+                    .padding(10.dp),
                 controller = controller,
                 onColorChanged = { colorEnvelope: ColorEnvelope ->
                     textColor = colorEnvelope.hexCode
                 }
             )
-            Box(
-                modifier = Modifier.weight(.5f).fillMaxHeight(),
-                contentAlignment = Alignment.Center
-            ) {
-                InfoColorSelected(
-                    textColor = textColor,
-                    colorValue = controller.selectedColor.value
-                )
-            }
+            InfoColorSelected(textColor = textColor,
+                colorValue = controller.selectedColor.value)
         }
     }
 }

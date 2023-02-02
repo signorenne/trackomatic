@@ -10,7 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
@@ -20,7 +19,6 @@ import com.google.maps.android.compose.*
 import com.n7labs.trackomatic.core.*
 import com.n7labs.trackomatic.data.location.TrackingServices
 import com.n7labs.trackomatic.domain.model.Response
-import com.n7labs.trackomatic.domain.model.Session
 import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.ui.screens.main.settings.components.includeAll
 import com.n7labs.trackomatic.ui.screens.main.tom.components.ButtonsServices
@@ -124,7 +122,7 @@ fun ToMScreen(
                 )
             )
             changeVisibleDialog(true)
-            delay(1000) // must give time to update map
+            delay(2000) // must give time to update map
             screenshotState.capture()
             bounds = null
         }

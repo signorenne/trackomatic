@@ -19,7 +19,7 @@ import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @Composable
 fun MetricConfig(
-    settings: Settings,
+    metricType: MetricType,
     changeMetric: (MetricType) -> Unit
 ) {
     val listMetrics = remember { MetricType.values().toList() }
@@ -33,8 +33,9 @@ fun MetricConfig(
         )
     )
     Spacer(modifier = Modifier.height(20.dp))
-    SelectOptionConfig(textField = "Metric Options",
-        selected = settings.metrics.name,
+    SelectOptionConfig(
+        textField = "Metric Options",
+        selected = metricType.name,
         listItems = listMetrics,
         listNamed = listMetrics.map { it.name },
         onChange = changeMetric

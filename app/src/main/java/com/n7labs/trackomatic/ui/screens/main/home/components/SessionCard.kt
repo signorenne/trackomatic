@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -95,21 +96,21 @@ private fun InfoSession(
             .fillMaxWidth()
     ) {
         Column(verticalArrangement = Arrangement.SpaceAround, modifier = Modifier.fillMaxHeight()) {
-            DetailsSessionText(text = "Date")
-            DetailsSessionText(text = "Hour")
-            DetailsSessionText(text = "Duration")
-            DetailsSessionText(text = "Distance")
-            DetailsSessionText(text = "Speed")
-            DetailsSessionText(text = "Calories")
+            DetailsSessionText(text = "Date", ColorPalette.Blue.medium)
+            DetailsSessionText(text = "Hour", ColorPalette.Blue.medium)
+            DetailsSessionText(text = "Duration", ColorPalette.Blue.medium)
+            DetailsSessionText(text = "Distance", ColorPalette.Blue.medium)
+            DetailsSessionText(text = "Speed", ColorPalette.Blue.medium)
+            DetailsSessionText(text = "Calories", ColorPalette.Blue.medium)
         }
         Spacer(modifier = Modifier.width(10.dp))
         Column(verticalArrangement = Arrangement.SpaceAround, modifier = Modifier.fillMaxHeight()) {
-            DetailsSessionText(text = date)
-            DetailsSessionText(text = timeDay)
-            DetailsSessionText(text = timeRun)
-            DetailsSessionText(text = distance)
-            DetailsSessionText(text = speed)
-            DetailsSessionText(text = calories)
+            DetailsSessionText(text = date, TextPalette.light)
+            DetailsSessionText(text = timeDay, TextPalette.light)
+            DetailsSessionText(text = timeRun, TextPalette.light)
+            DetailsSessionText(text = distance, TextPalette.light)
+            DetailsSessionText(text = speed, TextPalette.light)
+            DetailsSessionText(text = calories, TextPalette.light)
         }
     }
 }
@@ -117,11 +118,12 @@ private fun InfoSession(
 @Composable
 private fun DetailsSessionText(
     text: String,
+    color: Color
 ) {
     Text(
         text = text,
         style = MaterialTheme.typography.caption,
-        color = TextPalette.light,
+        color = color,
         fontSize = 14.sp,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis

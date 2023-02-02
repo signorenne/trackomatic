@@ -1,7 +1,9 @@
 package com.n7labs.trackomatic.data.repository
 
+import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import com.n7labs.trackomatic.core.Constants
 import com.n7labs.trackomatic.domain.adapters.FirestoreAdapter
 import com.n7labs.trackomatic.domain.model.Response
@@ -43,11 +45,19 @@ class MyProfileRepository @Inject constructor(
         profile: UserProfile
     ): ProfileSaveResponse {
         return try {
-            val profileID = profileRef.document().id
-            val encodedData = adapter(profile, userID)
-            profileRef.document(profileID).set(encodedData).await()
+            val profileID = profileRef.whereEqualTo(
+                Constants.USERID_FIELD,
+                userID
+            ).get().addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val encodedData = adapter(profile, userID)
+                    profileRef.document(task.result.documents[0].id).set(encodedData, SetOptions.merge())
+                }
+            }
+            Log.d("EEEE", "OK")
             Response.Success(true)
         } catch (e: Exception) {
+            Log.d("EEEE", e.toString())
             Response.Failure(e)
         }
     }

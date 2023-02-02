@@ -1,6 +1,8 @@
 package com.n7labs.trackomatic.ui.screens.main.profile
 
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +23,7 @@ import com.n7labs.trackomatic.ui.screens.main.profile.components.Sessions
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 import com.n7labs.trackomatic.ui.theme.ColorPalette
 
+@RequiresApi(Build.VERSION_CODES.N)
 @Composable
 @ExperimentalCoilApi
 fun ProfileScreen(

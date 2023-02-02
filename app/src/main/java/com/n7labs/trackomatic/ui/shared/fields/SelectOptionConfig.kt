@@ -29,8 +29,10 @@ import com.n7labs.trackomatic.ui.theme.TextPalette
 ) {
 
     val (isDropDown, changeIsDrop) = rememberSaveable { mutableStateOf(false) }
-    Row(modifier = Modifier.padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = Modifier.padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Text(
             text = textField,
             color = TextPalette.light,
@@ -42,15 +44,17 @@ import com.n7labs.trackomatic.ui.theme.TextPalette
                 .clickable { changeIsDrop(true) }
         )
         Spacer(modifier = Modifier.width(15.dp))
-        Box(modifier = Modifier.weight(.5f)) {
+        Box(
+            modifier = Modifier.weight(.5f)
+        ) {
             OutlinedTextField(
                 enabled = false,
                 value = selected,
                 onValueChange = {},
                 readOnly = true,
                 modifier = Modifier.border(
-                    width = 2.dp,
-                    color = TextPalette.light,
+                    width = 1.dp,
+                    color = ColorPalette.Blue.medium,
                     shape = RoundedCornerShape(5.dp)
                 ).clickable { changeIsDrop(true) },
                 singleLine = true,
@@ -61,9 +65,9 @@ import com.n7labs.trackomatic.ui.theme.TextPalette
                     )
                 },
                 colors = TextFieldDefaults.outlinedTextFieldColors(
-                    disabledBorderColor = TextPalette.light,
+                    disabledBorderColor = ColorPalette.Blue.medium,
                     disabledTextColor = TextPalette.light,
-                    disabledTrailingIconColor = TextPalette.light,
+                    disabledTrailingIconColor = ColorPalette.Blue.medium,
                 )
             )
             DropdownMenu(

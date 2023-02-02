@@ -18,16 +18,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.maps.android.compose.MapType
-import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
 import com.n7labs.trackomatic.ui.shared.dialogs.DialogColorPicker
 import com.n7labs.trackomatic.ui.shared.fields.SelectOptionConfig
+import com.n7labs.trackomatic.ui.theme.ColorPalette
 import com.n7labs.trackomatic.ui.theme.TextPalette
 
 
 @Composable
 fun MapSettings(
-    settings: Settings,
+    style: MapType,
+    lineWeight: PolyLineWidthType,
+    lineColor: Color,
     changeWeight: (PolyLineWidthType) -> Unit,
     changeColorMap: (Color) -> Unit,
     changeMapType: (MapType) -> Unit,
@@ -49,27 +51,32 @@ fun MapSettings(
             )
         )
         Spacer(modifier = Modifier.height(20.dp))
-        MapFromConfig(mapConfig = settings.mapConfig)
+        MapFromConfig(
+            style = style,
+            lineWeight = lineWeight,
+            lineColor = lineColor,
+        )
         Spacer(modifier = Modifier.height(20.dp))
         SelectMapStyle(
-            currentStyle = settings.mapConfig.style, changeStyleMap = changeMapType
+            currentStyle = style,
+            changeStyleMap = changeMapType
         )
         Spacer(
             modifier = Modifier.height(20.dp)
         )
         SelectMapWeight(
-            currentWeightMap = settings.mapConfig.weight, changeWeight = changeWeight
+            currentWeightMap = lineWeight,
+            changeWeight = changeWeight
         )
         Spacer(
             modifier = Modifier.height(20.dp)
         )
         SelectMapColor(
-            currentColor = Color(
-                settings.mapConfig.colorValue
-            ),
+            currentColor = lineColor,
             showDialogColor = { changeVisibleDialog(true) }
         )
     }
+
     if (isDialogShow)
         DialogColorPicker(
             hiddenDialog = { changeVisibleDialog(false) },
@@ -128,12 +135,13 @@ fun SelectMapColor(
                 .weight(.5f)
         )
         Spacer(modifier = Modifier.width(15.dp))
-        Box(modifier = Modifier
+        Box(
+            modifier = Modifier
             .weight(.5f)
             .fillMaxHeight()
             .border(
                 width = 2.dp,
-                color = TextPalette.light,
+                color = ColorPalette.Blue.medium,
                 shape = RoundedCornerShape(5.dp)
             )
             .padding(2.dp)

@@ -42,39 +42,6 @@ fun SaveDialog(
     deleteSession: () -> Unit,
     cancel: () -> Unit
 ) {
-
-    var cancelBtn by remember {
-        mutableStateOf(true)
-    }
-
-    var deleteBtn by remember {
-        mutableStateOf(true)
-    }
-
-    var saveBtn by remember {
-        mutableStateOf(false)
-    }
-
-    LaunchedEffect(key1 = imageResult){
-        Log.d("MARIO", "BOH")
-        if (imageResult is ImageResult.Success) {
-            Log.d("MARIO", "SUCCESS")
-            saveBtn = true
-        }
-    }
-
-//    LaunchedEffect(key1 = saveBtn) {
-//        if (!saveBtn) {
-//            when (imageResult) {
-//                is ImageResult.Success -> {
-//                    Log.d("MARIO", "HERE")
-//                    saveSession(imageResult.data.asImageBitmap())
-//                }
-//                else -> {}
-//            }
-//        }
-//    }
-
     Dialog(
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
@@ -83,6 +50,27 @@ fun SaveDialog(
         ),
         onDismissRequest = hiddenDialog,
     ) {
+
+        var cancelBtn by remember {
+            mutableStateOf(true)
+        }
+
+        var deleteBtn by remember {
+            mutableStateOf(true)
+        }
+
+        var saveBtn by remember {
+            mutableStateOf(false)
+        }
+
+        LaunchedEffect(key1 = imageResult){
+            Log.d("MARIO", "BOH")
+            if (imageResult is ImageResult.Success) {
+                Log.d("MARIO", "SUCCESS")
+                saveBtn = true
+            }
+        }
+
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -189,7 +177,8 @@ private fun TitleStatistics(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(5.dp),
             text = "Session Recap",
-            style = MaterialTheme.typography.h5.copy(fontSize = fontSizeTitle)
+            style = MaterialTheme.typography.h5.copy(fontSize = fontSizeTitle),
+            color = ColorPalette.Blue.medium
         )
     }
 }

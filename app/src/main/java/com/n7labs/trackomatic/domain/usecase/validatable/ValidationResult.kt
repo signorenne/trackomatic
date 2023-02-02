@@ -81,5 +81,29 @@ sealed class ValidationResult(
                 errorMessage = ". and _ are not allowed at the beginning or ending"
             )
         }
+
+        sealed class NumberError {
+            object LengthLHS: ValidationResult(
+                isSuccessful = false,
+                errorMessage = "Must be less than 4 decimal digits"
+            )
+            object LengthRHS: ValidationResult(
+                isSuccessful = false,
+                errorMessage = "Only 2 fractional digits"
+            )
+            object DigitLHS: ValidationResult(
+                isSuccessful = false,
+                errorMessage = "Bad decimal format"
+            )
+            object DigitRHS: ValidationResult(
+                isSuccessful = false,
+                errorMessage = "Bad fractional format"
+            )
+            object BadFormat: ValidationResult(
+                isSuccessful = false,
+                errorMessage = "Bad format"
+            )
+
+        }
     }
 }

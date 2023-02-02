@@ -5,10 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActionScope
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.IconButton
-import androidx.compose.material.OutlinedTextField
-import androidx.compose.material.Text
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,8 +21,17 @@ import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @Composable
 fun PlainField(
+    initial: String = "",
     label: String = "",
     painter: Painter,
+    colors: TextFieldColors = TextFieldDefaults.outlinedTextFieldColors(
+        unfocusedBorderColor = ColorPalette.Blue.medium,
+        focusedBorderColor = ColorPalette.Blue.medium,
+        textColor = TextPalette.medium,
+        focusedLabelColor = ColorPalette.Blue.medium,
+        errorBorderColor = ColorPalette.orange,
+        errorCursorColor = ColorPalette.orange,
+    ),
     keyboardType: KeyboardType = KeyboardType.Text,
     keyboardCapitalization: KeyboardCapitalization = KeyboardCapitalization.None,
     imeAction: ImeAction,
@@ -34,7 +40,7 @@ fun PlainField(
     onNext: (KeyboardActionScope) -> Unit,
     onDone: (KeyboardActionScope) -> Unit
 ) {
-    var text by remember { mutableStateOf("") }
+    var text by remember { mutableStateOf(initial) }
     val hasError = errorMessage != null
     Column(
         modifier = Modifier
@@ -84,14 +90,7 @@ fun PlainField(
                     Spacer(modifier = Modifier.width(8.dp))
                 }
             },
-            colors = TextFieldDefaults.outlinedTextFieldColors(
-                unfocusedBorderColor = ColorPalette.Blue.medium,
-                focusedBorderColor = ColorPalette.Blue.medium,
-                textColor = TextPalette.medium,
-                focusedLabelColor = ColorPalette.Blue.medium,
-                errorBorderColor = ColorPalette.orange,
-                errorCursorColor = ColorPalette.orange,
-            )
+            colors = colors
         )
         FormTextErrorMessage(msg = errorMessage)
     }

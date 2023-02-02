@@ -156,12 +156,11 @@ fun RestoreScreen(
                                 imeAction = ImeAction.Done,
                                 onTextChanged = { viewModel.onEvent(RestoreUIEvent.EmailChanged(it)) },
                                 errorMessage = viewModel.restoreUIState.collectAsState().value.emailError,
-                                onNext = { },
-                                onDone = {
-                                    viewModel.onEvent(RestoreUIEvent.EmailFocusChanged)
-                                    localFocus.clearFocus()
-                                }
-                            )
+                                onNext = { }
+                            ) {
+                                viewModel.onEvent(RestoreUIEvent.EmailFocusChanged)
+                                localFocus.clearFocus()
+                            }
                             SubmitButton(
                                 onClick = { viewModel.onEvent(RestoreUIEvent.Submit) },
                                 text = "Send reset instructions",

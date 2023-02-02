@@ -31,6 +31,7 @@ import com.n7labs.trackomatic.domain.model.types.MetricType
 import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
 import com.n7labs.trackomatic.ui.screens.main.settings.components.includeAll
 import com.n7labs.trackomatic.ui.theme.ColorPalette
+import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -193,7 +194,8 @@ private fun TitleStatistics(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(5.dp),
             text = "Statistics",
-            style = MaterialTheme.typography.h5.copy(fontSize = fontSizeTitle)
+            style = MaterialTheme.typography.h5.copy(fontSize = fontSizeTitle),
+            color = ColorPalette.Blue.medium,
         )
     }
 }
@@ -237,11 +239,13 @@ private fun TitleAndInfo(
         Text(
             text = info,
             style = MaterialTheme.typography.body1.copy(fontSize = fontSize),
+            color = TextPalette.light,
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.body1.copy(fontSize = fontSize),
+            color = TextPalette.light
         )
     }
 }

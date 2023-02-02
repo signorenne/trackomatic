@@ -138,11 +138,10 @@ fun SignUpScreen(
                                 onNext = {
                                     viewModel.onEvent(SignUpUIEvent.UsernameFocusChanged)
                                     localFocus.moveFocus(FocusDirection.Down)
-                                },
-                                onDone = {
-                                    // localFocus.clearFocus()
                                 }
-                            )
+                            ) {
+                                // localFocus.clearFocus()
+                            }
                             PlainField(
                                 label = "Email",
                                 painter = painterResource(id = R.drawable.ic_email),
@@ -155,11 +154,10 @@ fun SignUpScreen(
                                 onNext = {
                                     viewModel.onEvent(SignUpUIEvent.EmailFocusChanged)
                                     localFocus.moveFocus(FocusDirection.Down)
-                                },
-                                onDone = {
-                                    // localFocus.clearFocus()
                                 }
-                            )
+                            ) {
+                                // localFocus.clearFocus()
+                            }
                             SecretField(
                                 label = "Password",
                                 painter = painterResource(id = R.drawable.ic_lock),
