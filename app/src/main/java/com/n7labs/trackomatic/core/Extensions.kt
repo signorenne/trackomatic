@@ -1,12 +1,13 @@
 package com.n7labs.trackomatic.core
 
+import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
-import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import com.google.android.gms.maps.model.LatLng
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.GeoPoint
 import com.n7labs.trackomatic.domain.model.types.MetricType
 import java.text.SimpleDateFormat
@@ -40,20 +41,23 @@ val Context.correctFlag:Int get() {
 /**
  * Converts a Long (the timestamp) to a String representing a Date with only time
  */
-fun Long.toDateOnlyTime(context: Context): String {
-    val base = "hh:mm"
-    val newPattern = if (DateFormat.is24HourFormat(context)) base else "$base a"
-    val sdf = SimpleDateFormat(newPattern, Locale.getDefault())
-    return sdf.format(this)
+@SuppressLint("SimpleDateFormat")
+fun Timestamp.toDateOnlyTime(): String {
+    val milliseconds = this.seconds * 1000 + this.nanoseconds / 1000000
+    val sdf = SimpleDateFormat("HH:mm:ss")
+    val netDate = Date(milliseconds)
+    return sdf.format(netDate)
 }
 
 /**
  * Converts a Long (the timestamp) to a String representing a Date
  */
-fun Long.toDateFormat(): String {
-    val base = "dd/MM/yyyy"
-    val sdf = SimpleDateFormat(base, Locale.getDefault())
-    return sdf.format(this)
+@SuppressLint("SimpleDateFormat")
+fun Timestamp.toDateFormat(): String {
+    val milliseconds = this.seconds * 1000 + this.nanoseconds / 1000000
+    val sdf = SimpleDateFormat("MM/dd/yyyy")
+    val netDate = Date(milliseconds)
+    return sdf.format(netDate).toString()
 }
 
 /**

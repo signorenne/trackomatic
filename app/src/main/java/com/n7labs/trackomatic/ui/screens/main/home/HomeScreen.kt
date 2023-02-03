@@ -36,7 +36,7 @@ fun HomeScreen(
     }
 
     Column(
-        modifier = Modifier.padding(top = 20.dp).padding(bottom = 20.dp)
+        modifier = Modifier.padding(horizontal = 10.dp).padding(top = 10.dp)
     ) {
         Sessions(
             viewModel = viewModel,

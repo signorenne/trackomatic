@@ -8,20 +8,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.github.skydoves.colorpicker.compose.ColorEnvelope
 import com.github.skydoves.colorpicker.compose.ColorPickerController
 import com.github.skydoves.colorpicker.compose.HsvColorPicker
 import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 import com.n7labs.trackomatic.ui.theme.ColorPalette
-import com.smarttoolfactory.screenshot.ImageResult
+import com.n7labs.trackomatic.ui.theme.TextPalette
 
 @Composable
 fun DialogColorPicker(
@@ -61,6 +56,7 @@ private fun BodySelectColor(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "Select color",
+                color = TextPalette.light,
                 style = MaterialTheme.typography.h6,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
@@ -89,7 +85,8 @@ private fun InfoColorSelected(
         horizontalAlignment = Alignment.CenterHorizontally) {
         Text(text = "#$textColor",
             style = MaterialTheme.typography.caption,
-            color = colorValue)
+            color = colorValue
+        )
         Spacer(modifier = Modifier.height(10.dp))
         Box(
             modifier = Modifier

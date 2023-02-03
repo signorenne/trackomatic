@@ -18,7 +18,7 @@ fun SendEmailVerification(
                 Toast.makeText(
                     LocalContext.current,
                     "Verification email sent to your inbox",
-                    Toast.LENGTH_LONG
+                    Toast.LENGTH_SHORT
                 ).show()
             }
         }
@@ -26,7 +26,7 @@ fun SendEmailVerification(
             Toast.makeText(
                 LocalContext.current,
                 response.e.toString().substringAfter(": "),
-                Toast.LENGTH_LONG
+                Toast.LENGTH_SHORT
             ).show()
         }
     }

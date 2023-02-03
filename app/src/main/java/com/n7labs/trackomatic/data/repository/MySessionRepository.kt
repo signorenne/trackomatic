@@ -1,12 +1,16 @@
 package com.n7labs.trackomatic.data.repository
 
+import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import com.n7labs.trackomatic.core.Constants
 import com.n7labs.trackomatic.domain.adapters.FirestoreAdapter
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.domain.model.Session
-import com.n7labs.trackomatic.domain.repository.*
+import com.n7labs.trackomatic.domain.repository.DeleteSessionResponse
+import com.n7labs.trackomatic.domain.repository.InsertSessionResponse
+import com.n7labs.trackomatic.domain.repository.SessionRepository
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
@@ -16,7 +20,7 @@ import javax.inject.Singleton
 @Singleton
 class MySessionRepository @Inject constructor(
     private val auth: FirebaseAuth,
-    private val firestore: FirebaseFirestore,
+    firestore: FirebaseFirestore,
     private val adapter: FirestoreAdapter
 ): SessionRepository {
 
@@ -53,11 +57,15 @@ class MySessionRepository @Inject constructor(
         val snapshotListener = sessionsRef.whereEqualTo(
             Constants.USERID_FIELD,
             auth.currentUser!!.uid
+        ).orderBy(
+            "timestamp",
+            Query.Direction.DESCENDING
         ).addSnapshotListener { snapshot, e ->
             val sessionResponse = if (snapshot != null) {
                 val sessions = snapshot.toObjects(Session::class.java)
                 Response.Success(sessions)
             } else {
+                Log.d("Male", e.toString())
                 Response.Failure(e!!)
             }
             trySend(sessionResponse)

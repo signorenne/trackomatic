@@ -10,7 +10,7 @@ object ColorPalette {
         val medium = Color(0xFF219EBC)
         val dark = Color(0xFF023047)
     }
-    val yellow = Color(0xFFFFB703)
+    // val yellow = Color(0xFFFFB703)
     val orange = Color(0xFFFB8500)
     val white = Color(0xFFFFFFFF)
     val grey1 = Color(0xFF282D36)
@@ -22,5 +22,4 @@ object TextPalette {
     val light = Color(0xFF9EA4AF)
     val medium = Color(0xFF2D3036)
     val dark = Color(0xFF1A1B1D)
-    val ultradark = Color(0xFF0C0C0C)
 }

@@ -24,6 +24,7 @@ import com.n7labs.trackomatic.ui.screens.main.settings.components.includeAll
 import com.n7labs.trackomatic.ui.screens.main.tom.components.ButtonsServices
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 import com.n7labs.trackomatic.ui.shared.dialogs.SaveDialog
+import com.n7labs.trackomatic.ui.theme.ColorPalette
 import com.n7labs.trackomatic.ui.theme.TextPalette
 import com.smarttoolfactory.screenshot.ImageResult
 import com.smarttoolfactory.screenshot.ScreenshotBox
@@ -55,7 +56,7 @@ fun ToMScreen(
         mutableStateOf(false)
     }
 
-    var settings by remember { mutableStateOf(Settings()) }
+    val settings by remember { mutableStateOf(Settings()) }
 
     when(val response = viewModel.settingsResponse) {
         is Response.Loading -> ProgressBar()
@@ -122,7 +123,7 @@ fun ToMScreen(
                 )
             )
             changeVisibleDialog(true)
-            delay(2000) // must give time to update map
+            delay(4000) // must give time to update map
             screenshotState.capture()
             bounds = null
         }
@@ -132,10 +133,15 @@ fun ToMScreen(
         modifier = Modifier.fillMaxSize(1f),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-
-        Box(
+        Card(
+            shape = MaterialTheme.shapes.small,
+            backgroundColor = ColorPalette.grey1,
             modifier = Modifier
-                .fillMaxHeight(0.7f)
+                .padding(top = 10.dp)
+                .padding(horizontal = 10.dp)
+                .fillMaxWidth()
+                .weight(.7f),
+            elevation = 3.dp,
         ) {
             ScreenshotBox(screenshotState = screenshotState) {
                 GoogleMap(
@@ -177,12 +183,22 @@ fun ToMScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxHeight()) {
+        Card(
+            shape = MaterialTheme.shapes.small,
+            backgroundColor = ColorPalette.grey1,
+            modifier = Modifier
+                .padding(top = 10.dp)
+                .padding(bottom = 10.dp)
+                .padding(horizontal = 10.dp)
+                .fillMaxWidth()
+                .weight(.3f),
+            elevation = 3.dp,
+        ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Spacer(modifier = Modifier.height(35.dp))
                 Text(
                     text = timeRun.toFullFormatTime(true),
                     style = MaterialTheme.typography.h4,

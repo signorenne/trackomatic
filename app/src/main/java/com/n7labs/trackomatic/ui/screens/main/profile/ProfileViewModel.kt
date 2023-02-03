@@ -5,16 +5,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.n7labs.trackomatic.data.repository.MySessionRepository
 import com.n7labs.trackomatic.domain.model.Response
-import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.domain.repository.SessionResponse
 import com.n7labs.trackomatic.domain.repository.SettingsResponse
 import com.n7labs.trackomatic.domain.usecase.session.GetSessionsByDate
 import com.n7labs.trackomatic.domain.usecase.setting.GetSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
-
 import javax.inject.Inject
 
 @HiltViewModel

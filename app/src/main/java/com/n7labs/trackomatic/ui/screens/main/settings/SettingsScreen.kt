@@ -10,31 +10,19 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.annotation.ExperimentalCoilApi
-import com.n7labs.trackomatic.R
+import com.n7labs.trackomatic.data.location.TrackingServices
 import com.n7labs.trackomatic.domain.events.SettingsUIEvent
-import com.n7labs.trackomatic.domain.events.SignInUIEvent
 import com.n7labs.trackomatic.domain.model.Response
-import com.n7labs.trackomatic.domain.model.Settings
-import com.n7labs.trackomatic.domain.model.UserProfile
-import com.n7labs.trackomatic.domain.model.types.GenderType
 import com.n7labs.trackomatic.ui.screens.main.settings.components.*
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 import com.n7labs.trackomatic.ui.shared.buttons.SubmitButton
 import com.n7labs.trackomatic.ui.shared.dialogs.EditInfoDialog
-import com.n7labs.trackomatic.ui.shared.fields.PlainField
-import com.n7labs.trackomatic.ui.shared.fields.SelectOptionConfig
 import com.n7labs.trackomatic.ui.theme.*
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
@@ -45,29 +33,46 @@ fun SettingsScreen(
     navToSignInScreen: () -> Unit
 ) {
 
-    /**
-     * Used to handle recomposition based on responses
-     */
-    SignOut(
-        viewModel = viewModel,
-        navToSignInScreen = navToSignInScreen
-    )
+    val applicationContext = LocalContext.current.applicationContext
 
-//    var settings by remember {
-//        mutableStateOf(Settings())
-//    }
-//
-//    var userProfile by remember {
-//        mutableStateOf(UserProfile())
-//    }
+    when (val response = viewModel.signOutResponse) {
+        is Response.Loading -> ProgressBar()
+        is Response.Success -> {
+            if(response.data == true) {
+                TrackingServices.finishServices(applicationContext)
+                Toast.makeText(
+                    LocalContext.current,
+                    "You are signed out!",
+                    Toast.LENGTH_SHORT
+                ).show()
+                LaunchedEffect(key1 = viewModel.signOutResponse) {
+                    navToSignInScreen()
+                }
+            }
+        }
+        is Response.Failure -> {
+            Toast.makeText(
+                LocalContext.current,
+                response.e.toString().substringAfter(": "),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     when(val response = viewModel.revokeAccessResponse) {
         is Response.Loading -> ProgressBar()
         is Response.Success -> {
-            if(response.data == true)
+            if(response.data == true) {
+                TrackingServices.finishServices(applicationContext)
+                Toast.makeText(
+                    LocalContext.current,
+                    "Account deleted",
+                    Toast.LENGTH_SHORT
+                ).show()
                 LaunchedEffect(response) {
                     navToSignInScreen()
                 }
+            }
         }
         is Response.Failure -> LaunchedEffect(Unit) {
             Log.d("AUTH", response.toString())
@@ -119,8 +124,8 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = 20.dp)
-            .padding(bottom = 20.dp)) {
+            .padding(all = 10.dp)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -130,14 +135,7 @@ fun SettingsScreen(
              Card(
                 shape = MaterialTheme.shapes.small,
                 backgroundColor = ColorPalette.grey1,
-                modifier = Modifier
-                    .padding(
-                        start = 8.dp,
-                        end = 8.dp,
-                        top = 4.dp,
-                        bottom = 4.dp
-                    )
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 elevation = 3.dp,
             ) {
                 Column(
@@ -167,17 +165,12 @@ fun SettingsScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(10.dp))
+
             Card(
                 shape = MaterialTheme.shapes.small,
                 backgroundColor = ColorPalette.grey1,
-                modifier = Modifier
-                    .padding(
-                        start = 8.dp,
-                        end = 8.dp,
-                        top = 4.dp,
-                        bottom = 4.dp
-                    )
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 elevation = 3.dp,
             ) {
                 Column(
@@ -187,25 +180,18 @@ fun SettingsScreen(
                     MetricConfig(
                         metricType = viewModel.settingsUIState.collectAsState().value.metrics,
                         changeMetric = {
-//                            settings.metrics = it
-//                            viewModel.updateSettings(settings)
                             viewModel.onEvent(SettingsUIEvent.MetricsChanged(it))
                         },
                     )
                 }
             }
 
+            Spacer(modifier = Modifier.height(10.dp))
+
             Card(
                 shape = MaterialTheme.shapes.small,
                 backgroundColor = ColorPalette.grey1,
-                modifier = Modifier
-                    .padding(
-                        start = 8.dp,
-                        end = 8.dp,
-                        top = 4.dp,
-                        bottom = 4.dp
-                    )
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 elevation = 3.dp,
             ) {
                 Column(
@@ -231,17 +217,12 @@ fun SettingsScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(10.dp))
+
             Card(
                 shape = MaterialTheme.shapes.small,
                 backgroundColor = ColorPalette.grey1,
-                modifier = Modifier
-                    .padding(
-                        start = 8.dp,
-                        end = 8.dp,
-                        top = 4.dp,
-                        bottom = 4.dp
-                    )
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 elevation = 3.dp,
             ) {
                 Column(
@@ -265,7 +246,6 @@ fun SettingsScreen(
                         onClick = { viewModel.onEvent(SettingsUIEvent.RevokeGoogleAccess) },
                         text = "Revoke Google"
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
                 }
 
             }

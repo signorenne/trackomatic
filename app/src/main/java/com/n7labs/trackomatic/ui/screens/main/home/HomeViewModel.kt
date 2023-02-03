@@ -1,12 +1,10 @@
 package com.n7labs.trackomatic.ui.screens.main.home
 
-import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.n7labs.trackomatic.data.repository.MySessionRepository
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.domain.repository.DeleteSessionResponse
 import com.n7labs.trackomatic.domain.repository.SessionResponse
@@ -14,7 +12,6 @@ import com.n7labs.trackomatic.domain.repository.SettingsResponse
 import com.n7labs.trackomatic.domain.usecase.images.DeleteImage
 import com.n7labs.trackomatic.domain.usecase.session.DeleteSession
 import com.n7labs.trackomatic.domain.usecase.session.GetSessionsByDate
-import com.n7labs.trackomatic.domain.usecase.session.InsertSession
 import com.n7labs.trackomatic.domain.usecase.setting.GetSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch

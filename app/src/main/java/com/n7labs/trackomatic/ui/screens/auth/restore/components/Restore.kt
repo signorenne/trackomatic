@@ -21,7 +21,7 @@ fun Restore(
                 Toast.makeText(
                     LocalContext.current,
                     "Reset instructions sent to your inbox",
-                    Toast.LENGTH_LONG
+                    Toast.LENGTH_SHORT
                 ).show()
                 LaunchedEffect(key1 = response) {
                     navToSignInScreen()
@@ -33,7 +33,7 @@ fun Restore(
             Toast.makeText(
                 LocalContext.current,
                 response.e.toString().substringAfter(": "),
-                Toast.LENGTH_LONG
+                Toast.LENGTH_SHORT
             ).show()
         }
     }

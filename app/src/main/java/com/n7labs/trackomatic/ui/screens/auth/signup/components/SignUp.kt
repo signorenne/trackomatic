@@ -20,7 +20,7 @@ fun SignUp(
                 Toast.makeText(
                     LocalContext.current,
                     "Account correctly created!",
-                    Toast.LENGTH_LONG
+                    Toast.LENGTH_SHORT
                 ).show()
                 LaunchedEffect(key1 = viewModel.signUpResponse) {
                     navToSignInScreen()
@@ -31,7 +31,7 @@ fun SignUp(
             Toast.makeText(
                 LocalContext.current,
                 response.e.toString().substringAfter(": "),
-                Toast.LENGTH_LONG
+                Toast.LENGTH_SHORT
             ).show()
         }
     }

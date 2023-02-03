@@ -60,7 +60,7 @@ fun SignInWithGoogle(
                 Toast.makeText(
                     LocalContext.current,
                     "Sign in completed!",
-                    Toast.LENGTH_LONG
+                    Toast.LENGTH_SHORT
                 ).show()
                 LaunchedEffect(response) {
                     navToVerifyScreen()

@@ -1,6 +1,5 @@
 package com.n7labs.trackomatic.ui.screens.main.settings
 
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,8 +11,6 @@ import com.n7labs.trackomatic.domain.events.SettingsUIEvent
 import com.n7labs.trackomatic.domain.model.Response
 import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.domain.model.UserProfile
-import com.n7labs.trackomatic.domain.model.types.MetricType
-import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
 import com.n7labs.trackomatic.domain.repository.*
 import com.n7labs.trackomatic.domain.states.SettingsUIState
 import com.n7labs.trackomatic.domain.usecase.auth.RevokeGoogleAccess
@@ -235,17 +232,14 @@ class SettingsViewModel @Inject constructor(
         val isEqual = e1 && e2 && e3 && e4
 
         if(!hasError && !isEqual) {
-            viewModelScope.launch {
-                profileSaveResponse = Response.Loading
-                profileSaveResponse = saveProfile(
-                    profileState.value.copy(
-                        age = settingsUIState.value.age.toInt(),
-                        height = settingsUIState.value.height.toFloat(),
-                        weight = settingsUIState.value.weight.toFloat(),
-                        gender = settingsUIState.value.gender
-                    )
+            sProfile(
+                profileState.value.copy(
+                    age = settingsUIState.value.age.toInt(),
+                    height = settingsUIState.value.height.toFloat(),
+                    weight = settingsUIState.value.weight.toFloat(),
+                    gender = settingsUIState.value.gender
                 )
-            }
+            )
         }
     }
 

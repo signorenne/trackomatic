@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.GeoPoint
 import com.google.maps.android.SphericalUtil
 import com.n7labs.trackomatic.domain.model.*
@@ -25,12 +26,13 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
+import java.util.*
 import javax.inject.Inject
 
 
 @HiltViewModel
 class ToMViewModel @Inject constructor(
-    private val locationRepository: TrackingRepository,
+    locationRepository: TrackingRepository,
     private val getProfile: GetProfile,
     private val getSettings: GetSettings,
     private val insertSession: InsertSession,
@@ -150,7 +152,7 @@ class ToMViewModel @Inject constructor(
                 settings.mapConfig.colorValue
             ),
             uri = uri.toString(),
-            timestamp = currentTime,
+            timestamp = Timestamp(Date(currentTime)),
         )
     }
     fun submitSession(

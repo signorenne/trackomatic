@@ -1,6 +1,5 @@
 package com.n7labs.trackomatic.data.repository
 
-import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.storage.FirebaseStorage
 import com.n7labs.trackomatic.domain.model.Response
@@ -19,7 +18,6 @@ class MyImageRepository @Inject constructor(
 ) : ImageRepository {
     override suspend fun addImageToFirebaseStorage(data: ByteArray): ImageAddResponse {
         return try {
-            Log.d("PIPPO", "${auth.currentUser!!.uid}/${UUID.randomUUID()}")
             val downloadUrl = storage.reference.child("${auth.currentUser!!.uid}/${UUID.randomUUID()}")
                 .putBytes(data).await()
                 .storage.downloadUrl.await()

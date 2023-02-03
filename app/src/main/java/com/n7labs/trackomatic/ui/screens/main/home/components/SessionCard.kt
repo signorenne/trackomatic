@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,19 +34,12 @@ fun SessionCard(
         shape = MaterialTheme.shapes.small,
         backgroundColor = ColorPalette.grey1,
         modifier = Modifier
-            .padding(
-                start = 8.dp,
-                end = 8.dp,
-                top = 4.dp,
-                bottom = 4.dp
-            )
             .fillMaxWidth()
             .clickable {
                 showDialogStatistics(session)
             },
         elevation = 3.dp,
     ) {
-
         Row(modifier = Modifier
             .padding(10.dp)
             .height(150.dp)) {
@@ -60,18 +52,13 @@ fun SessionCard(
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        //.padding(top = 64.dp)
-                        .clip(RectangleShape)
-//                        .width(128.dp)
-//                        .height(128.dp)
+                        .clip(MaterialTheme.shapes.medium)
                 )
             }
             Spacer(modifier = Modifier.width(30.dp))
             Column(modifier = Modifier.fillMaxWidth()) {
                 InfoSession(session = session, metricType = metricType)
             }
-
-
         }
     }
 }
@@ -84,7 +71,7 @@ private fun InfoSession(
     context: Context = LocalContext.current
 ) {
     val date = remember { session.timestamp.toDateFormat() }
-    val timeDay = remember { session.timestamp.toDateOnlyTime(context) }
+    val timeDay = remember { session.timestamp.toDateOnlyTime() }
     val timeRun = remember { session.timeRunInMillis.toFullFormatTime(false) }
     val distance = remember { session.distanceInMeters.toMeters(metricType) }
     val calories = remember { session.caloriesBurned.toCaloriesBurned(metricType) }
@@ -97,7 +84,7 @@ private fun InfoSession(
     ) {
         Column(verticalArrangement = Arrangement.SpaceAround, modifier = Modifier.fillMaxHeight()) {
             DetailsSessionText(text = "Date", ColorPalette.Blue.medium)
-            DetailsSessionText(text = "Hour", ColorPalette.Blue.medium)
+            DetailsSessionText(text = "Time", ColorPalette.Blue.medium)
             DetailsSessionText(text = "Duration", ColorPalette.Blue.medium)
             DetailsSessionText(text = "Distance", ColorPalette.Blue.medium)
             DetailsSessionText(text = "Speed", ColorPalette.Blue.medium)

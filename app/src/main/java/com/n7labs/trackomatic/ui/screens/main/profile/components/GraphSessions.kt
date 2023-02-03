@@ -11,17 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.n7labs.trackomatic.core.toAVGSpeed
-import com.n7labs.trackomatic.core.toCaloriesBurned
-import com.n7labs.trackomatic.core.toFullFormatTime
-import com.n7labs.trackomatic.core.toMeters
+import com.n7labs.trackomatic.core.*
 import com.n7labs.trackomatic.domain.model.types.MetricType
 import com.n7labs.trackomatic.domain.repository.Sessions
 import com.n7labs.trackomatic.ui.shared.graph.BarGraph
 import com.n7labs.trackomatic.ui.shared.graph.BarType
 import com.n7labs.trackomatic.ui.theme.ColorPalette
 import com.n7labs.trackomatic.ui.theme.TextPalette
-import java.text.SimpleDateFormat
 import java.util.*
 
 @RequiresApi(Build.VERSION_CODES.N)
@@ -66,7 +62,7 @@ fun GraphSessions(
                 TextInfo(titleInfo = "Calories burned",
                     valueInfo = tCalories.toCaloriesBurned(metricType),
                     modifier = Modifier.weight(.5f))
-                TextInfo(titleInfo = "AVG Speed",
+                TextInfo(titleInfo = "Average speed",
                     valueInfo = aSpeed.toAVGSpeed(metricType),
                     modifier = Modifier.weight(.5f))
             }
@@ -104,11 +100,19 @@ fun GraphSessions(
                 ).avgSpeedInMeters.toFloat()
 
                 sessions.forEachIndexed { index, session ->
-                    floatValue.add(index = index, element = session.avgSpeedInMeters.toFloat() / max)
-                    val date = Date(session.timestamp)
-                    val format = SimpleDateFormat("dd/MM/yyyy")
-                    datesList.add(index = index, element = format.format(date))
+                    val e = session.avgSpeedInMeters.toFloat() / max
+                    floatValue.add(
+                        index = index,
+                        element = if (e.isNaN()) 0f else e
+                    )
+                    val date = session.timestamp.toDateFormat()
+                    datesList.add(index = index, element = date)
                 }
+            }
+
+            max = when (metricType) {
+                MetricType.METERS -> max
+                MetricType.KILOS -> ((max * 3.6).toFloat())
             }
 
             dataList.add(max)
@@ -125,7 +129,7 @@ fun GraphSessions(
             )
 
             Text(
-                text = "average speed graph",
+                text = "Average speed graph, ordered by timestamp",
                 color = ColorPalette.Blue.medium,
                 style = MaterialTheme.typography.caption,
                 maxLines = 2,

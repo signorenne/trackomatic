@@ -22,6 +22,7 @@ fun NavigationGraph(
     Scaffold(
         topBar = { TopBarScreen(navController) },
         bottomBar = { BottomBarScreen(navController) },
+        backgroundColor = ColorPalette.Blue.medium
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).background(ColorPalette.grey2)) {
             NavHost(

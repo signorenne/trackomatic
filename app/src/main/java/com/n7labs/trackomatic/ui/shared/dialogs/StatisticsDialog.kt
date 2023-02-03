@@ -1,7 +1,6 @@
 package com.n7labs.trackomatic.ui.shared.dialogs
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -48,7 +47,7 @@ fun DialogStatistics(
         onDismissRequest = hiddenDialog,
     ){
         Surface(modifier = Modifier.fillMaxSize()) {
-            Column(modifier =Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -135,7 +134,6 @@ fun GMap(
     }
 
     LaunchedEffect(key1 = mapLoaded) {
-        Log.d("PIPPO", mapLoaded.toString())
         cameraPositionState.animate(
             update = CameraUpdateFactory.newLatLngBounds(LatLngBounds.builder().includeAll(polyData).build(),50),
             durationMs = 1000
@@ -195,7 +193,7 @@ private fun TitleStatistics(
             modifier = Modifier.padding(5.dp),
             text = "Statistics",
             style = MaterialTheme.typography.h5.copy(fontSize = fontSizeTitle),
-            color = ColorPalette.Blue.medium,
+            color = ColorPalette.Blue.medium
         )
     }
 }
@@ -209,7 +207,7 @@ private fun InfoSession(
     context: Context = LocalContext.current
 ) {
     val date = remember { session.timestamp.toDateFormat() }
-    val timeDay = remember { session.timestamp.toDateOnlyTime(context) }
+    val timeDay = remember { session.timestamp.toDateOnlyTime() }
     val speed = remember { session.avgSpeedInMeters.toAVGSpeed(metricType) }
     val distance = remember { session.distanceInMeters.toMeters(metricType) }
     val calories = remember { session.caloriesBurned.toCaloriesBurned(metricType) }
@@ -217,10 +215,10 @@ private fun InfoSession(
 
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
         TitleAndInfo("Date", date, fontSize)
-        TitleAndInfo("Hour", timeDay, fontSize)
+        TitleAndInfo("Time", timeDay, fontSize)
         TitleAndInfo("Duration", timeRun, fontSize)
         TitleAndInfo("Distance", distance, fontSize)
-        TitleAndInfo("AVG speed", speed, fontSize)
+        TitleAndInfo("Average speed", speed, fontSize)
         TitleAndInfo("Calories", calories, fontSize)
     }
 
@@ -239,7 +237,7 @@ private fun TitleAndInfo(
         Text(
             text = info,
             style = MaterialTheme.typography.body1.copy(fontSize = fontSize),
-            color = TextPalette.light,
+            color = TextPalette.light
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(

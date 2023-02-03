@@ -1,7 +1,6 @@
 package com.n7labs.trackomatic.domain.events
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import com.google.maps.android.compose.MapType
 import com.n7labs.trackomatic.domain.model.Settings
 import com.n7labs.trackomatic.domain.model.UserProfile

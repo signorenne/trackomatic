@@ -159,6 +159,7 @@ fun BarGraph(
                     var animationTriggered by remember {
                         mutableStateOf(false)
                     }
+                    
                     val graphBarHeight by animateFloatAsState(
                         targetValue = if (animationTriggered) value else 0f,
                         animationSpec = tween(
@@ -166,6 +167,7 @@ fun BarGraph(
                             delayMillis = 0
                         )
                     )
+                    
                     LaunchedEffect(key1 = true) {
                         animationTriggered = true
                     }
@@ -227,6 +229,9 @@ fun BarGraph(
                             )
 
                         }
+                        
+                        if(graphBarData.lastIndex != index)
+                            Spacer(modifier = Modifier.width(5.dp))
 
                     }
 
@@ -252,11 +257,7 @@ fun BarGraph(
                 )
 
             }
-
-
         }
-
-
     }
 
 }

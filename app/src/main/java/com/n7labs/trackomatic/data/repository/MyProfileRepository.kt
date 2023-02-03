@@ -1,6 +1,5 @@
 package com.n7labs.trackomatic.data.repository
 
-import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
@@ -12,7 +11,6 @@ import com.n7labs.trackomatic.domain.repository.ProfileRepository
 import com.n7labs.trackomatic.domain.repository.ProfileSaveResponse
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 /**
@@ -26,7 +24,7 @@ import javax.inject.Inject
 
 class MyProfileRepository @Inject constructor(
     private val auth: FirebaseAuth,
-    private val firestore: FirebaseFirestore,
+    firestore: FirebaseFirestore,
     private val adapter: FirestoreAdapter
 ): ProfileRepository {
 
@@ -45,7 +43,7 @@ class MyProfileRepository @Inject constructor(
         profile: UserProfile
     ): ProfileSaveResponse {
         return try {
-            val profileID = profileRef.whereEqualTo(
+            profileRef.whereEqualTo(
                 Constants.USERID_FIELD,
                 userID
             ).get().addOnCompleteListener { task ->
@@ -54,10 +52,8 @@ class MyProfileRepository @Inject constructor(
                     profileRef.document(task.result.documents[0].id).set(encodedData, SetOptions.merge())
                 }
             }
-            Log.d("EEEE", "OK")
             Response.Success(true)
         } catch (e: Exception) {
-            Log.d("EEEE", e.toString())
             Response.Failure(e)
         }
     }

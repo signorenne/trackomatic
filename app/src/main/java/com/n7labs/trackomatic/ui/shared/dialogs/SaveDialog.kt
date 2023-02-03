@@ -1,7 +1,6 @@
 package com.n7labs.trackomatic.ui.shared.dialogs
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -28,8 +27,6 @@ import com.n7labs.trackomatic.domain.model.types.MetricType
 import com.n7labs.trackomatic.ui.shared.bars.ProgressBar
 import com.n7labs.trackomatic.ui.theme.ColorPalette
 import com.smarttoolfactory.screenshot.ImageResult
-import com.smarttoolfactory.screenshot.ScreenshotState
-import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -64,9 +61,7 @@ fun SaveDialog(
         }
 
         LaunchedEffect(key1 = imageResult){
-            Log.d("MARIO", "BOH")
             if (imageResult is ImageResult.Success) {
-                Log.d("MARIO", "SUCCESS")
                 saveBtn = true
             }
         }
@@ -192,7 +187,7 @@ private fun InfoSession(
     context: Context = LocalContext.current
 ) {
     val date = remember { session.timestamp.toDateFormat() }
-    val timeDay = remember { session.timestamp.toDateOnlyTime(context) }
+    val timeDay = remember { session.timestamp.toDateOnlyTime() }
     val speed = remember { session.avgSpeedInMeters.toAVGSpeed(metricType) }
     val distance = remember { session.distanceInMeters.toMeters(metricType) }
     val calories = remember { session.caloriesBurned.toCaloriesBurned(metricType) }
@@ -200,10 +195,10 @@ private fun InfoSession(
 
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
         TitleAndInfo("Date", date, fontSize)
-        TitleAndInfo("Hour", timeDay, fontSize)
+        TitleAndInfo("Time", timeDay, fontSize)
         TitleAndInfo("Duration", timeRun, fontSize)
         TitleAndInfo("Distance", distance, fontSize)
-        TitleAndInfo("AVG speed", speed, fontSize)
+        TitleAndInfo("Average speed", speed, fontSize)
         TitleAndInfo("Calories", calories, fontSize)
     }
 
@@ -221,12 +216,12 @@ private fun TitleAndInfo(
     ) {
         Text(
             text = info,
-            style = MaterialTheme.typography.body1.copy(fontSize = fontSize),
+            style = MaterialTheme.typography.body1.copy(fontSize = fontSize)
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = title,
-            style = MaterialTheme.typography.body1.copy(fontSize = fontSize),
+            style = MaterialTheme.typography.body1.copy(fontSize = fontSize)
         )
     }
 }
