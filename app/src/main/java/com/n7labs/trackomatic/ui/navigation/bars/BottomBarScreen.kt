@@ -122,8 +122,8 @@ fun BottomMenuContent(
         ) {
             Text(
                 text = content.title,
-                fontSize = 12.sp,
-                color = if(isSelected) activeTextColor else inactiveTextColor
+                fontSize = 13.sp,
+                color = if(isSelected) activeTextColor else inactiveTextColor,
             )
         }
     }

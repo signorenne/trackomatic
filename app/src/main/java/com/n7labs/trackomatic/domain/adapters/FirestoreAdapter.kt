@@ -9,7 +9,6 @@ import com.n7labs.trackomatic.domain.model.UserProfile
  * Helps repositories to map data to be consumed by firebase
  */
 class FirestoreAdapter {
-
     operator fun invoke(session: Session, sessionID: String, userID: String) = hashMapOf(
         Constants.CALORIES_FIELD to session.caloriesBurned,
         Constants.TIMESTAMP_FIELD to session.timestamp,
@@ -36,5 +35,4 @@ class FirestoreAdapter {
         Constants.WEIGHT_FIELD to profile.weight,
         Constants.USERID_FIELD to userID,
     )
-
 }

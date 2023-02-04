@@ -90,7 +90,7 @@ fun PlainField(
                     Spacer(modifier = Modifier.width(8.dp))
                 }
             },
-            colors = colors
+            colors = colors,
         )
         FormTextErrorMessage(msg = errorMessage)
     }

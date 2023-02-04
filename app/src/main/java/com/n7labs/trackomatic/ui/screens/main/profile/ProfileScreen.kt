@@ -44,19 +44,12 @@ fun ProfileScreen(
     }
 
     Column(
-        modifier = Modifier.padding(vertical = 20.dp)
+        modifier = Modifier.padding(all = 10.dp)
     ) {
         Card(
             shape = MaterialTheme.shapes.small,
             backgroundColor = ColorPalette.grey1,
-            modifier = Modifier
-                .padding(
-                    start = 8.dp,
-                    end = 8.dp,
-                    top = 4.dp,
-                    bottom = 4.dp
-                )
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             elevation = 3.dp,
         ) {
             Column(

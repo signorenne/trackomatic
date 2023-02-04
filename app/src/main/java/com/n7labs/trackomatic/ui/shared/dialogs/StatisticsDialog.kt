@@ -1,6 +1,7 @@
 package com.n7labs.trackomatic.ui.shared.dialogs
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -42,10 +43,16 @@ fun DialogStatistics(
     modifier: Modifier = Modifier,
 ) {
 
+    Log.d("SSS", session.toString())
+
     Dialog(
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false
+        ),
         onDismissRequest = hiddenDialog,
-    ){
+    ) {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Box(
@@ -133,6 +140,23 @@ fun GMap(
         CameraPositionState()
     }
 
+    var uiSettings by remember { mutableStateOf(
+        MapUiSettings(
+            mapToolbarEnabled = false,
+            myLocationButtonEnabled = false,
+            zoomControlsEnabled = false,
+        )
+    ) }
+
+    var properties by remember {
+        mutableStateOf(
+            MapProperties(
+                isMyLocationEnabled = false,
+                mapType = mapType,
+            )
+        )
+    }
+
     LaunchedEffect(key1 = mapLoaded) {
         cameraPositionState.animate(
             update = CameraUpdateFactory.newLatLngBounds(LatLngBounds.builder().includeAll(polyData).build(),50),
@@ -144,15 +168,8 @@ fun GMap(
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraPositionState,
-            properties = MapProperties(
-                isMyLocationEnabled = false,
-                mapType = mapType,
-            ),
-            uiSettings = MapUiSettings(
-                mapToolbarEnabled = false,
-                myLocationButtonEnabled = false,
-                zoomControlsEnabled = false,
-            ),
+            properties = properties,
+            uiSettings = uiSettings,
             onMapLoaded = { mapLoaded = !mapLoaded }
         ) {
             Polyline(

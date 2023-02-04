@@ -6,9 +6,10 @@ import androidx.compose.ui.graphics.toArgb
 import com.google.maps.android.compose.MapType
 import com.n7labs.trackomatic.domain.model.types.PolyLineWidthType
 import kotlinx.parcelize.Parcelize
+
 @Parcelize
 data class MapConfig(
-    var style: MapType = MapType.NORMAL,
-    var weight: PolyLineWidthType = PolyLineWidthType.MEDIUM,
-    var colorValue: Int = Color.Black.toArgb(),
-) : Parcelable
+    val style: MapType = MapType.NORMAL,
+    val weight: PolyLineWidthType = PolyLineWidthType.MEDIUM,
+    val colorValue: Int = Color.Black.toArgb(),
+): Parcelable

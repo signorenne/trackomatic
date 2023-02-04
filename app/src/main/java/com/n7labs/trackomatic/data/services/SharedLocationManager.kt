@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.callbackFlow
 class SharedLocationManager constructor(
     context: Context,
 ) {
-
     companion object {
         private const val LOCATION_UPDATE_INTERVAL = 5000L
         private const val FASTEST_LOCATION_INTERVAL = 2000L
@@ -25,11 +24,6 @@ class SharedLocationManager constructor(
         LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, LOCATION_UPDATE_INTERVAL)
             .setMinUpdateIntervalMillis(FASTEST_LOCATION_INTERVAL)
             .build()
-//    private val locationRequest = LocationRequest.create().apply {
-//        interval = LOCATION_UPDATE_INTERVAL
-//        fastestInterval = FASTEST_LOCATION_INTERVAL
-//        priority = Priority.PRIORITY_HIGH_ACCURACY
-//    }
 
     @SuppressLint("MissingPermission")
     private val _lastLocation = callbackFlow {

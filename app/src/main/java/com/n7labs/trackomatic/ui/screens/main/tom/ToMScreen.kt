@@ -56,17 +56,17 @@ fun ToMScreen(
         mutableStateOf(false)
     }
 
-    val settings by remember { mutableStateOf(Settings()) }
+    var settings by remember { mutableStateOf(Settings()) }
 
     when(val response = viewModel.settingsResponse) {
         is Response.Loading -> ProgressBar()
         is Response.Success ->  {
             if (response.data != null) {
-                settings.mapConfig.style = response.data.mapConfig.style
-                settings.mapConfig.weight = response.data.mapConfig.weight
-                settings.mapConfig.colorValue = response.data.mapConfig.colorValue
-                settings.metrics = response.data.metrics
-                settings.userID = response.data.userID
+                settings = settings.copy(
+                    mapConfig = response.data.mapConfig,
+                    metrics = response.data.metrics,
+                    userID = response.data.userID
+                )
             }
         }
         is Response.Failure -> Log.d("Male", response.e.toString())

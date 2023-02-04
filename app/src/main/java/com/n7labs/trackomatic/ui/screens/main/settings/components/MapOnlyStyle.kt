@@ -1,13 +1,17 @@
 package com.n7labs.trackomatic.ui.screens.main.settings.components
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.MaterialTheme
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
@@ -36,38 +40,49 @@ fun MapFromConfig(
         )
     }
 
-    val bounds = remember {
-        LatLngBounds.builder().includeAll(polyData).build()
-    }
+    var mapLoaded by remember { mutableStateOf (false) }
 
     val cameraPositionState = remember {
-        CameraPositionState(CameraPosition.fromLatLngZoom(bounds.center, 4.8f))
+        CameraPositionState()
     }
 
-    GoogleMap(
-        modifier = Modifier.height(220.dp),
-        cameraPositionState = cameraPositionState,
-        properties = MapProperties(
-            mapType = style,
-        ),
-        uiSettings = MapUiSettings(
-            compassEnabled = false,
-            rotationGesturesEnabled = false,
-            scrollGesturesEnabled = false,
-            scrollGesturesEnabledDuringRotateOrZoom = false,
-            mapToolbarEnabled = false,
-            myLocationButtonEnabled = false,
-            zoomControlsEnabled = false,
-            zoomGesturesEnabled = false,
-            tiltGesturesEnabled = false,
-            indoorLevelPickerEnabled = false,
+    LaunchedEffect(key1 = mapLoaded) {
+        cameraPositionState.move(
+            update = CameraUpdateFactory.newLatLngBounds(LatLngBounds.builder().includeAll(polyData).build(),50),
         )
+    }
+
+    Box(
+        modifier = Modifier
+            .height(220.dp)
+            .padding(horizontal = 10.dp)
+            .clip(shape = MaterialTheme.shapes.small)
     ) {
-        Polyline(
-            points = polyData,
-            width = lineWeight.value,
-            color = lineColor
-        )
+        GoogleMap(
+            cameraPositionState = cameraPositionState,
+            properties = MapProperties(
+                mapType = style,
+            ),
+            uiSettings = MapUiSettings(
+                compassEnabled = false,
+                rotationGesturesEnabled = false,
+                scrollGesturesEnabled = false,
+                scrollGesturesEnabledDuringRotateOrZoom = false,
+                mapToolbarEnabled = false,
+                myLocationButtonEnabled = false,
+                zoomControlsEnabled = false,
+                zoomGesturesEnabled = false,
+                tiltGesturesEnabled = false,
+                indoorLevelPickerEnabled = false,
+            ),
+            onMapLoaded = { mapLoaded = !mapLoaded }
+        ) {
+            Polyline(
+                points = polyData,
+                width = lineWeight.value,
+                color = lineColor
+            )
+        }
     }
 }
 

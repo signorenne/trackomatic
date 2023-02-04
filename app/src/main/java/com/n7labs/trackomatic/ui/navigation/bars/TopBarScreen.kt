@@ -42,11 +42,13 @@ fun TopMenu(
     }
     if (i != -1) {
         TopAppBar(
-            title = { Text(
-                barContent[i].title,
-                color = activeTextColor
-            ) },
-            backgroundColor = ColorPalette.Blue.medium
+            title = {
+                Text(
+                    barContent[i].title,
+                    color = activeTextColor,
+                )
+            },
+            backgroundColor = ColorPalette.Blue.medium,
         )
     }
 }

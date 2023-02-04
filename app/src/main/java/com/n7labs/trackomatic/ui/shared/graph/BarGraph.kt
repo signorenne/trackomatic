@@ -229,11 +229,11 @@ fun BarGraph(
                             )
 
                         }
-                        
-                        if(graphBarData.lastIndex != index)
-                            Spacer(modifier = Modifier.width(5.dp))
 
                     }
+
+                    if(graphBarData.lastIndex != index)
+                        Spacer(modifier = Modifier.width(10.dp))
 
                 }
 

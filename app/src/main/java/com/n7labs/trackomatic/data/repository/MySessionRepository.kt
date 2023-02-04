@@ -46,6 +46,7 @@ class MySessionRepository @Inject constructor(
         sessionID: String
     ): DeleteSessionResponse {
         return try {
+            Log.d("SSS", "REPO")
             sessionsRef.document(sessionID).delete().await()
             Response.Success(true)
         } catch (e: Exception) {

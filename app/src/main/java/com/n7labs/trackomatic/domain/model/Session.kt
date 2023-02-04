@@ -6,7 +6,6 @@ import com.google.firebase.firestore.GeoPoint
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.RawValue
 import java.util.*
-
 @Parcelize
 data class Session(
     val avgSpeedInMeters: Double = 0.0,
