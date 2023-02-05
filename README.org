@@ -1,0 +1,937 @@
+#+title: Track O Matic
+#+author: Nicolo' Plebani [844837] [the-lone-developer]
+
+* Introduzione
+
+** Cos'e' TrackOMatic?
+
+TrackOMatic e' un'applicazione che nasce con lo scopo di fornire all'utente
+un'interfaccia semplice e intuitiva per la registrazione di attivita' di movimento.
+Queste attivia' comprendono discipline quali hiking, running e jogging.
+Tuttavia nulla vieta di utilizzarla per tracciare spostamenti con mezzi di
+qualsiasi natura.
+L'utente potra' quindi registrare una sessione di tracciamento, e una volta
+conclusa, sara' possibile consultare le proprie prestazioni (velocita' media,
+distanza percorsa, calorie bruciate, tempo impiegato, tracciato svolto ...).
+** Cosa offre?
+
+Offre all'uente le seguenti funzionalita':
+
++ Registrare una sessione di movimento.
++ Consultare lo storico delle sessioni.
++ Consultare una sessione nello specifico.
++ Visualizzare un report globale delle sessioni.
++ Mofificare la ui della mappa e della metrica.
++ Salvataggio sul cloud.
++ Utilizzo offline.
+
+* Analisi Progettuale
+
+** Glossario
+
+*** TOM
+
+TrackOMatic, l'applicazione.
+
+*** Sessione
+
+L'attivita' che si sta svolgendo o che si e' svolta (running, hiking ...).
+
+** Analisi dei requisiti
+
+*** Funzionali
+
+- Il sistema TOM deve consentire all'utente di registrarsi tramite email e password, oppure tramite google one tap signup.
+- Il sistema TOM deve consentire all'utente di accedere tramite login via email, oppure tramite google one tap signin.
+- Il sistema TOM deve consentire all'utente registrato di recuperare la propria password.
+- Il sistema TOM deve consentire all'utente di verificare la prorpia email,solo se e' statata richiesta la registrazione mediante email and password.
+- Il sistema TOM deve consentire all'utente di effettuare il signout.
+- Il sistema TOM deve permettere all'utente di revocare il token di google one tap signin/up.
+- Il sistema TOM deve permettere all'utente di consultare lo storico delle proprie sessioni.
+- Il sistema TOM deve permettere all'utente di consultare singolarmente una sessione specifica. Mostrando i dati relativi alla suddetta.
+- Il sistema TOM deve consentire all'utente di registrare una sessione
+- Il sistema TOM deve permettere all'utente di visualizzare un sommario delle proprie sessioni sottoforma di grafico.
+- Il sistema TOM deve permettere all'utente di modificare le impostazioni della mappa e della tipologia di metrica preferita. Inoltre deve consentire la modifica delle informazioni dell'utente (peso, altezza ...).
+- Il sistema TOM deve, durante la registrazione di una sessione, mostrare all'utente la mappa, la posizione corrente, il tragitto percorso e il tempo trascorso dall'inizio della sessione.
+- Il sistema TOM deve permettere all'utente di sospendere, riprendere o concludere la registrazione della sessione avviata
+- Il sistema TOM deve fornire all'untente un servizio background per poter utilizzare la funzionalita' di tracciamento senza rimanere all'interno dell'applicazione.
+- Il sistema TOM deve fornire all'utente un servizio di notifica, con il quale tener traccia della sessione corrente nel pannello notifiche dello smartphone.
+- Il sistema TOM deve consentire all'utente di eliminare una sessione registrata.
+- Il sistema TOM deve permettere all'utente di annullare una sessione in in corso.
+- Il sistema TOM deve permettere all' utente di scegliere se salvare o eliminare, la sessione appena terminata.
+
+** Analisi dei requisiti non funzionali
+
+*** Non Funzionali
+
+**** Prestazionale
+
+- Il sistema TOM deve garantire il minor consumo energetico possibile
+
+**** Disponibilita'
+
+- Il sistema TOM deve fornire la posizione corrente ogni 5000ms
+
+** Attori
+
+- Utente, colui che vuole usufruire delle funzionalita' di tracking.
+- Firebase, servizio esterno che fornisce funzionalita' di auth e cloud storage.
+- Google Maps, servizio esterno che fornisce una mappa geografica.
+
+** Casi d'uso
+
+*** Signup
+
+L'utente si registra all'applicazione tramite provider google oppure tramite email e password.
+
+*** Registra sessione
+
+L'utente avvia la registrazione della sessione.
+
+*** Gestisci sessioni
+
+L'utente consulta lo storico delle sessioni e ha la possibilita' di rimuoverle.
+
+*** Consulta Statistiche
+
+L'utente consulta le sue prestazioni su tutte le sessioni salvate.
+
+*** Gestisci impostazioni
+
+L'utente gestisce le impostazione, modificando la ui, i dati del profilo e ha la possibilita' di effettuare il logout o l'eliminazione del proprio account.
+
+** Grafico UML
+
+#+begin_src plantuml
+@startuml
+
+actor User as g
+
+package Google {
+  actor Firebase as c
+  actor "Maps" as fc
+  actor "Play Services" as fs
+}
+
+package TrackOMatick {
+  usecase "SignUp" as UC1
+  usecase "Registra Sessione" as UC2
+  usecase "Gestisci Sessioni" as UC3
+  usecase "Consulta Statistiche" as UC4
+  usecase "Gestisci Impostazioni" as UC5
+}
+
+fc -u-> UC3
+fc -u-> UC2
+
+fs -u-> UC2
+
+c -u-> UC1
+c -u-> UC2
+c -u-> UC3
+c -u-> UC4
+c -u-> UC5
+
+g ---> UC1
+g ---> UC2
+g ---> UC3
+g ---> UC4
+g ---> UC5
+@enduml
+#+end_src
+
+#+RESULTS:
+[[file:/tmp/babel-eeysKs/plantuml-6NrhUp.png]]
+
+* Architettura
+
+** Diagramma
+
+Una panoramica di come le componenti sono interfacciate.
+
+#+begin_src plantuml
+@startuml
+package "UI" {
+ [View]
+ [ViewModel]
+}
+
+package "Domain" {
+ [Model]
+ [UseCase]
+ [Events]
+ [States]
+}
+
+package "Data" {
+ [Repository] -u-> TrackingRepository
+}
+
+package "Google" {
+ cloud FireBase
+}
+
+[View] --> [ViewModel] : "Gets data from"
+
+[ViewModel] .> [View] : "Exposes data to"
+[ViewModel] .d.> [UseCase] : "uses"
+[ViewModel] -l-> [TrackingRepository] : "Gets data from"
+[ViewModel] .l.> [States] : "changes"
+
+[TrackingRepository] .r.> [ViewModel] : "Exposes data to"
+
+[View] ..> [Events] : "sends"
+[View] ..> [States] : "has"
+[Events] .u.> [ViewModel] : "receives"
+
+[UseCase] --> [Repository] : "Gets data from"
+[Repository] ..> [UseCase] : "Exposes data to"
+
+[Repository] -- [Model]
+
+[Repository] -d-> FireBase : "Calls FireBase API Methods"
+FireBase .u.> [Repository] : "Listen to API Callbacks"
+@enduml
+#+end_src
+
+#+RESULTS:
+[[file:/tmp/babel-eeysKs/plantuml-z3a0B9.png]]
+
+** Servizi utilizzati
+
+*** Google Firebase Auth
+
+L'utilizzo di firebase auth e' stato necessario per consentire la possibilita' di autenticare gli utenti, per permettere l'accesso all'applicazione.
+Sono forniti due provider di accesso:
+
+- password
+- google.com
+
+*** Google Firebase Firestore
+
+L'utilizzo di firebase firestore e' stato fondamentale, con questo servizio e' stato possibile salvare le sessioni in un'architettura cloud.
+Si basa su un database no-sql e permette di osservare i cambiamenti real-time.
+I riferimenti sono fatti su userID, in questo modo e' possibile effettuare query per il recupero dei dati.
+Su questo database vengono salvate tutti i dati che garantiscono il corretto funzionamento dell'applicativo tramite le seguenti collezioni:
+
+- users, gli utenti registrati (parallelismo con auth).
+- profiles, i profili di ogni utente (contiene dati per il calcolo delle prestazioni).
+- settings, le impostazioni relative all'applicativo (ui).
+- sessions, i dati sulle sessioni.
+
+*** Google Firebase Storage
+
+L'utilizzo di firebase firestore e' stato fondamentale per salvare un'istantanea della sessione registrata per poi poterla mostrare come miniatura nella schermata
+dedicata alla consulta delle sessioni salvate.
+Nella directory {DEFAULT} vi sono cartelle con riferimento allo user {userID}, le istantanee cengono salvate in base all'id utente.
+
+*** Google Firebase Functions
+
+Altro servizio fondamentale, e' stato utilizzato garantire la pulizia complete di ogni riferimento {userID} in firestore e firestorage.
+Ergo vengono cancellati tutti i dati utente qual'ora questo cancellasse il proprio account.
+
+*** Google Maps
+
+Principale servizio, utilizzato per mostrare la mappa dove viene mostrato il tracciato, sia nella fase di consultazione che nella fase di registrazione.
+Fornisce comode funzioni per il calcolo della distanza tra due Geopoint, fondamentale per il calcolo della distanza totale percorsa.
+
+*** Google Play Services
+
+Fulcro della funzionalita' del progetto, permette di accedere al fused location provider.
+Mediante il provider citato e' possibile accedere all'ultima posizione nota dello smartphone.
+
+** UI (View)
+
+*** Come e' stata fatta?
+
+La ui e' stata sviluppata tramite Jetpack Compose, che mi ha fornito i seguenti vantaggi:
+
+- L'interfaccia utente dichiarativa è più pulita, leggibile e performante dell'interfaccia utente imperativa.
+- Compose consente di fare di più con meno codice rispetto a XML.
+- Compose è intuitivo. Ergo basta dire a Compose cosa si vuole mostrare all'utente.
+- Compose migliora i tempi di creazione e le dimensioni dell'APK.
+
+*** Come funziona?
+
+Ogni composable ha una composizione iniziale. La composizione iniziale viene eseguita solo quando si vede una vista per la prima volta sullo schermo.
+I composable possono mantenere uno stato e rieseguirlo in caso di cambiamenti di stato. Questo si chiama Ricomposizione.
+
+[[./images/recomposition.png]]
+
+*** Screens
+
+**** InitScreen
+
+Un comune splash screen.
+
+**** SignInScreen
+
+Schermata che presenta il classico form per accedere, e ha un bottone che consente l'accesso one tap con google.
+
+**** SignUpScreen
+
+Schermata che mostra il form per registrarsi sulla piattaforma.
+
+**** VerifyScreen
+
+Schermata che serve per richiedere la verifica della email. (solo se registrato via password).
+
+**** RestoreScreen
+
+Schermata che serve per richiedere il recupero della password, contiene un form dove inserire la mail alla quale mandare la procedura di recupero.
+
+**** HomeScreen
+
+Schermata che mostra lo storico delle sessioni salvate e i loro dati.
+Questa schermata mostra un dialog custom, che contiene la mappa con il tragitto svolto e le statistiche complete della sessione.
+
+**** ProfileScreen
+
+Piu' che schermata profilo e' una schermata statistiche, il nome e' rimasto perche' ci sno delle funzionalita' che potrei aggiungere in futuro.
+Mostra le statistiche dello storico di tutte le sessioni.
+
+**** TomScreen
+
+Schemrata fondamentale, mostra la posizione corrente, la mappa e il tragitto della sessione in registrazione.
+Questa schermata contiene un dialog che mostra un'istantana del percorso svolto e le statistiche in tempo reale dello stesso.
+
+**** SettingsScreen
+
+In qesta schermata vi vari form che permettono la modifica della ui e dei dati del profilo.
+Questa schermata contiene un dialog che mostra un form per la modifica del profilo.
+
+** ViewModel
+
+Ogni schermata possiede il proprio ViewModel per fornire una corretta architettura clean MVVM.
+Acquisiscono e mantengono le informazioni degli Screens grazie agli StateFlow ossia flussi osservabili dello state-holder che emette gli aggiornamenti dello stato corrente e del nuovo stato ai suoi collettori.
+
+I ViewModel:
+
+- Ricevono eventi dagli Screens quando questi registrano dei cambiamenti (button pushed, text changed ...).
+- Gestiscono lo stato della UI (SignUpUIState, SettingsUIState ...). Questo per effettuare validazione dell'input e gestire il salvataggio delle modifiche pre submit.
+- Si interfaccaiano con il livello di domain, per utilizzare gli usecases e comunicare con i repository per l'estrazione dei dati.
+
+*** InitViewModel
+
+Utilizza lo usecase IsUserEmailVerified, il quale richiede alla AuthRepository di indicare se l'utente ha verificato la prorpia email.
+Fornisce questi dati all'InitScreen che in base alla risposta effettua la navigazione verso la schermata interessata.
+
+*** SignInViewModel
+
+Questo ViewModel fornisce dati all'SignInScreen, utilizzati per effettuare la navigazione verso le schermate interessate e per gestire la validazione delgli errori input utente.
+
+**** UseCases
+
+- IsUserAuthenticated, richiede all'AuthRepository informazioni sullo stato utente.
+- OneTapSignInWithGoogle, utility (AuthRepository)  per utilizzo del one-tap.
+- SignInWithGoogle, invio richiesta all'AuthRepository di accesso tramite provider google.com.
+- SignInWithEmailAndPassword, invio richiesta all'AuthRepository di accesso EP.
+- OneTapClient, utility (AuthRepository) per l'utilizzo del one-tap.
+
+**** Validators
+
+- ValidateEmail, validazione dell'input (field email e field password)
+
+*** SignUpViewModel
+
+Questo ViewModel fornisce dati all'SignUpScreen, utilizzati per effettuare la navigazione verso le schermate interessate e per gestire la validazione delgli errori input utente.
+
+**** UseCases
+
+- CreateUserWithEmailAndPassword, invia una richiesta all'AuthRepository di creare un utente tramite EP.
+
+**** Validators
+
+- ValidateUsername, validazione nome utente.
+- ValidateEmail, validazione email.
+- ValidatePassword, validazione password.
+- ValidatePasswordCheck, validazione match passwords.
+- ValidateTerms, validazione accettazione termini e condizioni d'uso.
+
+
+*** VerifyViewModel
+
+Questo ViewModel fornisce dati all'VerifyScreen, utilizzati per effettuare la navigazione verso le schermate interessate.
+
+**** UseCases
+
+- IsUserEmailVerified, richiede all'AuthRepository se l'utente ha verificato la propria email.
+- SendEmailVerification, invia una richiesta all'AuthRepository per l'invio di una nuova email di verifica.
+- SignOut, invia una richiesta all'AuthRepository per effettuare il logout dall'applicativo.
+
+*** RestoreViewModel
+
+Utilizza lo usecase SendPasswordResetEmail per richiedere all'AuthRepository di inviare una mail contenente la procedura per il recupero della password.
+Usufruisce del validator ValidateEmail per la validazione del fiel email.
+Invia dati al RestoreScreen, utilizzati per effettuare le operazioni interessate.
+
+*** HomeViewModel
+
+Questo ViewModel fornisce dati all'HomeScreen, utilizzati per mostrare la lista delle sessioni salvate, e la consultazione e manipolazione delle stesse nello specifico.
+
+**** UseCases
+
+- GetSessionsByDate, richiede al SessionRepository tutte le sessioni dell'utente ordinate per timestamp.
+- DeleteSession, iniva una richiesta al SessionRepositori per l'eliminazione della sessione indicata.
+- DeleteImage, invia una richiesta al ImageRepository per l'eliminazione dell'istantanea legata alla sessione eliminata.
+- GetSettings, invia una richiesta al SettingsRepository per acquisire le impostazione utente in tempo reale.
+
+*** ToMViewModel
+
+Questo ViewModel fornisce dati al ToMScreen, utilizzati per mostrare il tracciato, la posizione corrente, il tempo percorso e l'andamento della sessione.
+Dati utilizzati anche per effettuare le operazioni interessate.
+
+**** UseCases
+
+- GetProfile, richiede al ProfileRepository in tempo reale il profilo utente.
+- GetSettings, invia una richiesta al SettingsRepository per acquisire le impostazione utente in tempo reale.
+- InsertSession, invia una richiesta al SessionRepository di salvare la sessione appena conclusa.
+- InsertImage, invia una richiesta al ImageRepository di salvare l'istantanea del tragitto percorso nella sessione appena terminata.
+
+**** Speciale
+
+Questo e' l'unico ViewModel a bypassare il livello domain e accedere direttamente al TrackingRepository, questo per semplificarne la gestione.
+
+Al TrackingRepository richiede le seguenti informazioni:
+
+- Lo stato del tracciamento.
+- L'ultima posizione rileavta.
+- Il tracciamento completo.
+- Il tempo di tracciamento dall'istante zero.
+
+
+*** ProfileViewModel
+
+Questo ViewModel fornisce dati al ProfileScreen, utilizzati per mostrare le statistiche globali.
+
+**** UseCases
+
+- GetSettings, invia una richiesta al SettingsRepository per acquisire le impostazione utente in tempo reale.
+- GetSessionsByDate, richiede al SessionRepository tutte le sessioni dell'utente ordinate per timestamp.
+
+*** SettingsViewModel
+
+Questo ViewModel fornisce dati al SettingsScreen, utilizzati per compiere le operazioni interessate.
+
+**** UseCases
+
+- SignOut, invia una richiesta all'AuthRepository di effettuare il logout.
+- RevokeGoogleAccess, invia una richiesta all'AuthRepository di revocare il token google ed eliminare l'account.
+- SaveSettings, invia una richiesta al SettingsRepository di salvare i settings correnti.
+- GetSettings, invia una richiesta al SettingsRepository di acquisire le impostazioni in tempo reale.
+- GetProfile, richiede al ProfileRepository in tempo reale il profilo utente.
+- SaveProfile, richiede al ProfileRepository di salvare il profilo utente in questione.
+
+**** Validators
+
+- ValidateAge, per validare il field age.
+- ValidateWH, per validare i field height e weight.
+
+** Domain
+
+Questo strato ha diversi scopi e svolge da intermediario tra lo ui lauer e il data layer.
+
+*** Adapters
+
+Un adattatore a convertire i dati del model in dati da inviare a firestore.
+
+#+begin_src java
+class FirestoreAdapter {
+    operator fun invoke(session: Session, sessionID: String, userID: String) = hashMapOf(
+        Constants.CALORIES_FIELD to session.caloriesBurned,
+        Constants.TIMESTAMP_FIELD to session.timestamp,
+        Constants.DISTANCE_FIELD to session.distanceInMeters,
+        Constants.TIME_FIELD to session.timeRunInMillis,
+        Constants.SPEED_FIELD to session.avgSpeedInMeters,
+        Constants.POLYLINES_FIELD to session.listPolyLine,
+        Constants.MAP_CONFIG_FIELD to session.mapConfig,
+        Constants.URI_FIELD to session.uri,
+        Constants.SESSION_ID_FIELD to sessionID,
+        Constants.USERID_FIELD to userID,
+    )
+
+    operator fun invoke(setting: Settings, userID: String) = hashMapOf(
+        Constants.MAP_CONFIG_FIELD to setting.mapConfig,
+        Constants.METRICS_FIELD to setting.metrics,
+        Constants.USERID_FIELD to userID,
+    )
+
+    operator fun invoke(profile: UserProfile, userID: String) = hashMapOf(
+        Constants.AGE_FIELD to profile.age,
+        Constants.GENDER_FIELD to profile.gender,
+        Constants.HEIGHT_FIELD to profile.height,
+        Constants.WEIGHT_FIELD to profile.weight,
+        Constants.USERID_FIELD to userID,
+    )
+}
+#+end_src
+
+*** Events
+
+Eventi che la ui invia allo ViewModel.
+Ogni View ha i prorpi eventi definiti con {SCREEN-NAME}UIEvent.
+Questo package di classi serve per disaccopiare maggiormente View e ViewModel, evitando l'utilizzo diretto di funzioni del ViewModel e per garantire un'architettura clean.
+
+In basso il SignUpUIState.
+
+#+begin_src java
+sealed class SignUpUIEvent {
+    data class UsernameChanged(val username: String): SignUpUIEvent()
+    data class EmailChanged(val email: String): SignUpUIEvent()
+    data class PasswordChanged(val password: String): SignUpUIEvent()
+    data class PasswordCheckChanged(val passwordCheck: String): SignUpUIEvent()
+    data class TermsChanged(val acceptedTerms: Boolean): SignUpUIEvent()
+    object UsernameFocusChanged: SignUpUIEvent()
+    object EmailFocusChanged: SignUpUIEvent()
+    object PasswordFocusChanged: SignUpUIEvent()
+    object PasswordCheckFocusChanged: SignUpUIEvent()
+    object SignUp: SignUpUIEvent()
+}
+#+end_src
+
+*** Model
+
+La definizione dei dati utilizzati dall'applicativo.
+
+**** Response
+
+Questa classe del model e' veramente importante, viene utilizzata come wrapper per le risposte delle API.
+
+Come e' osservabile dallo snippet di codice in basso, la Response puo' avere i seguenti "stati":
+- Loading, in attesa di una risposta dalla API
+- Success, lo API ha risposto. Puo' rispondere positivamente o negativamente in base al tipo templato T.
+- Failure, qualcosa e' andato storto durante la richiesta asincrona. Exception!
+
+#+begin_src java
+sealed class Response<out T> {
+
+    object Loading: Response<Nothing>()
+
+    data class Success<out T>(
+        val data: T?
+    ): Response<T>()
+
+    data class Failure(
+        val e: Exception
+    ): Response<Nothing>()
+
+}
+#+end_src
+
+**** UserProfile
+
+Il profilo utente e' rappresentato dal seguente data class
+
+#+begin_src java
+data class UserProfile(
+    val age: Int = 25,
+    val gender: GenderType = GenderType.MALE,
+    val height: Float = 180f,
+    val weight: Float = 70f,
+)
+#+end_src
+
+**** Settings
+
+Questa e' la rappresentazione delle impostazioni
+
+#+begin_src java
+data class Settings (
+    var mapConfig: MapConfig = MapConfig(),
+    var metrics: MetricType = MetricType.METERS,
+    var userID: String? = null,
+)
+#+end_src
+
+***** MapConfig
+
+#+begin_src java
+data class MapConfig(
+    var style: MapType = MapType.NORMAL,
+    var weight: PolyLineWidthType = PolyLineWidthType.MEDIUM,
+    var colorValue: Int = Color.Black.toArgb(),
+)
+#+end_src
+
+**** Session
+
+La rappresentazione della sessione e' la seguente:
+
+#+begin_src java
+data class Session(
+    val avgSpeedInMeters: Double = 0.0,
+    val distanceInMeters: Double = 0.0,
+    val timeRunInMillis: Long = 0L,
+    val caloriesBurned: Double = 0.0,
+    val listPolyLine: List<GeoPoint>? = null,
+    val timestamp: Timestamp = Timestamp(Date()),
+    val mapConfig: MapConfig = MapConfig(),
+    val uri: String? = null,
+    val sessionID: String? = null,
+    val userID: String? = null
+)
+#+end_src
+
+*** States
+
+Definizioni degli stati ui. In basso il SignUpUIState.
+
+#+begin_src java
+data class SignUpUIState(
+    val username: String = "",
+    val usernameError: String? = null,
+    val email: String = "",
+    val emailError: String? = null,
+    val password: String = "",
+    val passwordError: String? = null,
+    val passwordCheck: String = "",
+    val passwordCheckError: String? = null,
+    val acceptedTerms: Boolean = false,
+    val acceptedTermsError: String? = null
+)
+#+end_src
+
+*** UseCases
+
+Utilizzati per fornire uno clean architecture, sono l'interfaccia tra ViewModel e Repository.
+Ne esiste uno per necessita', in basso lo usecase InsertSession
+
+#+begin_src java
+class InsertSession @Inject constructor(
+    private val sessionRepository: MySessionRepository
+) {
+    suspend operator fun invoke(session: Session) = sessionRepository.insertSession(session)
+}
+#+end_src
+
+
+** Data
+
+*** Repository
+
+I repository sono gestiti con gli usecases.
+Interroga il Firebase per ottenere i dati necessari richiesti dal ViewModel.
+
+**** MyAuthRepository
+
+Si occupa della gestione completa delle funzionalita' di auth.
+Effettua query per ottenere risposte in forma di Response<Boolean>.
+Interroga FirebaseAuth per ricevere dati o eseguire operazioni necessarie all'operabilita' dei seguenti ViewModels:
+
+- InitViewModel
+- SignInViewModel
+- SignUpViewModel
+- VerifyViewModel
+- RestoreViewModel
+- SettingsViewModel
+
+**** MyImageRepository
+
+Si occupa della gestione del salvataggio ed eliminazione delle immagini.
+Effettua query per ottenere risposte in forma di Response<Uri> o Response<Boolean>.
+Interroga FireStorage per ricevere dati o eseguire operazioni necessarie all'operabilita' dei seguenti ViewModels:
+
+- HomeViewModel
+- ToMViewModel
+
+**** MyProfileRepository
+
+Si occupa della gestione del profilo utente e il recupero dal database.
+Effettua query per ottenere risposte in forma di Flow<Response<UserProfile> > o Response<Boolean>.
+Interroga FireStore per ricevere dati o eseguire operazioni necessarie all' operabilita' dei seguenti ViewMOdels:
+
+- ToMViewModel
+- SettingsVIewModel
+
+**** MySessionRepository
+
+Si occupa della gestione delle sessioni e il loro recupero dal database.
+Effettua query per ottenere risposte in forma di Flow<Response<List<Session> > o Response<Boolean>.
+Interroga FireStore per ricevere dati o eseguire operazioni necessarie all' operabilita' dei seguenti ViewModels:
+
+- HomeViewModel
+- ToMViewModel
+- ProfileViewModel
+
+**** MySettingsRepository
+
+Si occupa della gestione dei settings e il loro recupero dal database.
+Effettua query per ottenere risposte in forma di Flow<Response<Settings> o Response<Boolean>.
+Interroga FireStore per ricevere dati o eseguire operazioni necessarie all' operabilita' dei seguenti ViewModels:
+
+- HomeViewModel
+- ToMViewModel
+- ProfileViewModel
+- SettingsViewModel
+
+**** MyTrackingRepository
+
+Si occupa della gestione del tracciamento e il suo aggiornamento da parte dello SharedLocationManager.
+Opera sul TrackingDataSource per aggiornare il tracciamento o ricevere informazioni su di esso.
+Viene periodicamente interrogato dal TrackingServices, il quale aggiunge una nuova posizione alla sessione.
+Viene interrogato direttamente dal TomViewModel per ottenere risposte in forma di:
+- MutableStateFlow<List<List<LatLng> > >, la lista di coordinate geografiche.
+- MutableStateFlow<TrackingState>, lo stato del tracciamento.
+- MutableStateFlow<Long>, i millisecondi passati dall'istante zero.
+
+*** Location
+
+**** TrackingDataSource
+
+Sorgente dei dati di tracking, viene utilizzata dal TrackingRepository per salvare i dati della sessione di tracking in corso.
+Ricava l'ultima posizione dallo SharedLocationManager.
+
+*** Services
+
+**** TrackingServices
+
+Estende LifecycleService, il servizio che opera in background e utilizza il TrackingRepository per manipolarne i dati.
+Ogni volta che il lastLocation del TrackingRepository viene modificato allora se lo state del tracking e' STARTED aggiungi la nuova
+posizione al TrackingRepository.
+Il lastLocation viene dal TrackingDataSource il quale prende l'ultima posizione nota dallo SharedLocationManager che istanzia il
+fused location client, con parametri di accuratezza e intervallo, dal quale riceve l'ultima posizione nota.
+
+**** NotificationHelper
+
+Gestione del canale di notifica a schermo, viene aggiornato dal TrackingServices
+
+**** SharedLocationManager
+
+Utilizza il fused location client per continuare a ricevere la posizione corrente in modalita' alta precisione.
+Le richieste vengono fatte in un tempo da 2000ms a 5000ms.
+Apre un Cold Flow che invia gli elementi al SendChannel indicato.
+E' stato scelto di utilizzare il fusedLocation per una questione di velocita' di aggiornamento e precisione di localizzazione,
+ha richiesto pero' l'utilizzo dei Google Play Services.
+
+
+** Navigation
+
+La MainActivity ha il solo compito di creare il NavigationGraph!
+
+La navigazione e' gestita tramite il NavHostController, principalmente la navigazione e' ramificata.
+Vi sono il RootNavGraph, il MainNavGraph, il LaunchNavGraph e l'AuthNavGraph.
+
+- RootNavGraph, compone i grafi sottostanti.
+- LaunchNavGraph la start destination, ci porta all'InitScreen.
+- AuthNavGraph, gestisce la navigazione delle seguenti schermate:
+  - SignInScreen (start destination)
+  - SignUpScreen
+  - RestoreScreen
+  - VerifyScreen
+- MainNavGraph, gestisce la navigazione delle seguenti schermate:
+  - HomeScreen (start destination)
+  - ToMScreen
+  - ProfileScreen
+  - SettingsScreen
+
+** DI
+
+Ho utilizzato Dagger Hilt per il dependency injection.
+Hilt offre un modo standard per utilizzare la DI nelle applicazioni, fornendo contenitori per ogni classe Android
+del progetto e gestendo automaticamente il loro ciclo di vita.
+Mi ha aiutato a ridurre il lavoro manuale di iniezione delle dipendenze nel progetto.
+
+** Other
+
+*** Constants
+
+Un raggruppamento di tutte le costanti utilizzate nel progetto.
+
+*** Extensions
+
+Un raggruppamento di estensioni sui tipi di dato, per consentirmi una maggiore semplicita' d'uso.
+Usato quasi principalmente per convertire dati complessi in formato di String.
+
+
+
+#+LATEX: \clearpage
+
+* Design
+
+** InitScreen
+
+All'apertura dell'applicazione il NavGraph ci indirizza alla scrhermata iniziale, che dovo aver interrogato il
+proprio VIewModel, lancia la navigazione verso MainNavGraph che porta alla HomeScreen se l'utente e' autenticato.
+Oppure lancia la navigazione verso l'AuthNavGraph che porta al SignInScreen.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/init_screen.png]]
+
+#+LATEX: \clearpage
+
+** SignInScreen
+
+Consente all'utente di accedere all'appicazione tramite email and password, opppure utilizzando il google onte tap signin.
+Acconsente la navigazione verso il RestoreScreen e il SignUpScreen.
+Lanciata la procedura di signin, superate le procedure di validazione, e se completata positivamente, viene lanciata la navigazione verso il VerifyScreen.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/signin_screen.png]]
+#+LATEX: \clearpage
+
+** SignUpScreen
+
+Consente all'utente di registrarsi alla piattaforma tramite email and password e specificando il proprio nome utente.
+Sara' necessario poi accettare i termini e condizioni d'uso.
+Lanciata la procedura di signup, superate le procedure di validazione, e se completata positivamente, verra' lanciata la navigazione verso il VerifyScreen.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/signup_screen.png]]
+#+LATEX: \clearpage
+
+** RestoreScreen
+
+Consente all'utente di recuperare la propria password, e' presente un field dove inserire la propria email.
+Lanciata la procedura di restore, superate le procedure di validazione, e se completata positivamente, verra' lanciata la navigazione verso il SignInScreen.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/restore_screen.png]]
+#+LATEX: \clearpage
+
+** VerifyScreen
+
+Una schermata di blocco, stabilisce se l'utente ha verificato la propria email.
+Acconsente all'utente di effettuare il logout oppure di richeidere l'invio di una nuova email di verifica.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/verify_screen.png]]
+#+LATEX: \clearpage
+
+** HomeScreen
+
+Schermata dove vengono mostrate tutte le sessioni salvate in precedenza.
+Permette all'utente di aprire una singola sessione e consultarla tramite lo StatisticsDialog.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/home_screen.png]]
+#+LATEX: \clearpage
+
+*** StatisticsDialog
+
+In questo dialog e' possibile eliminare la sessione mostrata.
+Verra' lanciata una procedura per l'eliminazione della stessa tramite gli usecases DeleteSession e DeleteImage
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/home_dialog.png]]
+#+LATEX: \clearpage
+
+** ToMScreen
+
+In questa schermata viene mostrata la mappa con la posizione corrente e il tracciato percorso.
+In basso si trova il timer della sessione.
+E' possibile avviare il tracciamento, metterlo in pausa o concluderlo.
+Se dovesse essere concluso, verra' mostrato il SaveDialog.
+Nel caso non siano state fornite i permessi di geolocalizzazione, viene mostrato il PermissionDialog.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/tom_screen.png]]
+#+LATEX: \clearpage
+
+*** SaveDialog
+
+Questo dialog mostra un resoconto della sessione svolta, e' possibile decidere se cancellarlo, salvarlo o annulare l'operazione.
+Cancellandolo, verra' avviata la navigazione verso lo HomeScreen.
+Salvandolo verra' lanciata la procedura di salvataggio che blocchera' la schermata sino a quando i dati saranno stati salvati correttamente nel cloud,
+successivcamente verra' lanciata la navigazione verso lo HomeScreen.
+Annullando l'operazione il dialog verra' chiuso.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/tom_dialog.png]]
+#+LATEX: \clearpage
+
+*** PermissionDialog
+
+Questo dialog permette all'utente di accettare i permessi di geolocalizzazione.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/permission_dialog.png]]
+#+LATEX: \clearpage
+
+** ProfileScreen
+
+In questa schermata viene visualizzato un report delle statistiche su tutte le sessioni.
+Per evidenziare le prestazioni, viene mostrato un grafico ordinato per timestamp.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/profile_screen.png]]
+#+LATEX: \clearpage
+
+** SettingsScreen
+
+In questa schermata vi sono diversi form che salvano i dati in tempo reale.
+Modificando un ComboBox verra' lanciata la procedura di modifica e successivo salvataggio delle impostazione tramite lo usecase SaveSettings.
+Sempre in questo schermo e' possibile avviare le procedure di cancellazione dell'account e del logout.
+I Settings salvati dall'utente vengono recuperati realtime mediante lo usecase GetSettings.
+E' possibile aprire lo EditProfileDialog.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/settings_screen.png]]
+#+LATEX: \clearpage
+
+*** EditProfileDialog
+
+Un semplice dialog che mostra i dati del profilo utente correnti, e' possibile modificarli e salvarli mediante apposito bottone.
+Cliccandolo, verra' lanciata la procedura di restore, superate le procedure di validazione, e se completata positivamente, verra' mostrato un messaggio Toast.
+
+#+ATTR_ORG: :width 250
+#+ATTR_LATEX: :width 2.5in
+#+ATTR_HTML: :width 250
+[[./images/settings_dialog.png]]
+#+LATEX: \clearpage
+
+** BottomBarScreen
+
+Questo e' un falso schermo, in realta' e' una bottom bar inglobata nello scaffold.
+Permette una volta raggiunto il MainNavGraph, di navigare all'interno di esso fornendo dei bottoni con i quali avviare la navigazione verso
+i rispettivi schermi.
+
+- Home, naviga al HomeScreen
+- ToM, naviga al TomScreen
+- Profile, naviga al ProfileScreen
+- Settings, naviga al SettingsScreen
+
+
+* Sviluppi futuri
+Per il momento l'applicazione e' un prototipo perfettamente funzionante e semplificato di una moderna applicazione di tracciamento.
+Sarebbe interessante poter migliorare l'applicativo per estenderne le funzionalita'.
+
+Potrebbe essere interessante pubblicare l'applicazione sul playstore.
+Vi sono pero' delle prolematiche quali la scelta del giusto prezzo da pagare mensilmente per usufruire dell'app.
+Questo perche' vi sono soglie giornaliere per il numero di richieste effettuate a Firebase, superate si inizia a pagare per richiesta.
+
+Bisognerebbe effettuare uno sutio di recerca per calcolare costi e ricavi sulla base del numero di richieste che si eseguono sulle moderne applicazioni di tracking.
+
+
+
+Funzionalita' future:
+- Passaggio da GoogleMaps a OpenStreetMap.
+- Aggiunta di nuovi stili di mappe.
+- Importazione/Esportazione di tracciati gpx.
+- Importazione/Esportazione di stili di mappe.
+- Esportazione della sessione e possibilita' di condivisione (email o messaggistica)
+- Creazione punti di interesse da raggiungere durante una sessione.
+- Creazione di percorso fantasma da seguire durante una sessione.
