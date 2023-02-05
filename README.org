@@ -102,46 +102,7 @@ L'utente gestisce le impostazione, modificando la ui, i dati del profilo e ha la
 
 ** Grafico UML
 
-#+begin_src plantuml
-@startuml
-
-actor User as g
-
-package Google {
-  actor Firebase as c
-  actor "Maps" as fc
-  actor "Play Services" as fs
-}
-
-package TrackOMatick {
-  usecase "SignUp" as UC1
-  usecase "Registra Sessione" as UC2
-  usecase "Gestisci Sessioni" as UC3
-  usecase "Consulta Statistiche" as UC4
-  usecase "Gestisci Impostazioni" as UC5
-}
-
-fc -u-> UC3
-fc -u-> UC2
-
-fs -u-> UC2
-
-c -u-> UC1
-c -u-> UC2
-c -u-> UC3
-c -u-> UC4
-c -u-> UC5
-
-g ---> UC1
-g ---> UC2
-g ---> UC3
-g ---> UC4
-g ---> UC5
-@enduml
-#+end_src
-
-#+RESULTS:
-[[file:/tmp/babel-eeysKs/plantuml-6NrhUp.png]]
+[[./screenshots/plantuml-6NrhUp.png]]
 
 * Architettura
 
@@ -149,53 +110,7 @@ g ---> UC5
 
 Una panoramica di come le componenti sono interfacciate.
 
-#+begin_src plantuml
-@startuml
-package "UI" {
- [View]
- [ViewModel]
-}
-
-package "Domain" {
- [Model]
- [UseCase]
- [Events]
- [States]
-}
-
-package "Data" {
- [Repository] -u-> TrackingRepository
-}
-
-package "Google" {
- cloud FireBase
-}
-
-[View] --> [ViewModel] : "Gets data from"
-
-[ViewModel] .> [View] : "Exposes data to"
-[ViewModel] .d.> [UseCase] : "uses"
-[ViewModel] -l-> [TrackingRepository] : "Gets data from"
-[ViewModel] .l.> [States] : "changes"
-
-[TrackingRepository] .r.> [ViewModel] : "Exposes data to"
-
-[View] ..> [Events] : "sends"
-[View] ..> [States] : "has"
-[Events] .u.> [ViewModel] : "receives"
-
-[UseCase] --> [Repository] : "Gets data from"
-[Repository] ..> [UseCase] : "Exposes data to"
-
-[Repository] -- [Model]
-
-[Repository] -d-> FireBase : "Calls FireBase API Methods"
-FireBase .u.> [Repository] : "Listen to API Callbacks"
-@enduml
-#+end_src
-
-#+RESULTS:
-[[file:/tmp/babel-eeysKs/plantuml-z3a0B9.png]]
+[[./screenshots/plantuml-z3a0B9.png]]
 
 ** Servizi utilizzati
 
@@ -256,7 +171,7 @@ La ui e' stata sviluppata tramite Jetpack Compose, che mi ha fornito i seguenti 
 Ogni composable ha una composizione iniziale. La composizione iniziale viene eseguita solo quando si vede una vista per la prima volta sullo schermo.
 I composable possono mantenere uno stato e rieseguirlo in caso di cambiamenti di stato. Questo si chiama Ricomposizione.
 
-[[./images/recomposition.png]]
+[[./screenshots/recomposition.png]]
 
 *** Screens
 
@@ -757,7 +672,7 @@ Oppure lancia la navigazione verso l'AuthNavGraph che porta al SignInScreen.
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/init_screen.png]]
+[[./screenshots/init_screen.png]]
 
 #+LATEX: \clearpage
 
@@ -770,7 +685,7 @@ Lanciata la procedura di signin, superate le procedure di validazione, e se comp
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/signin_screen.png]]
+[[./screenshots/signin_screen.png]]
 #+LATEX: \clearpage
 
 ** SignUpScreen
@@ -782,7 +697,7 @@ Lanciata la procedura di signup, superate le procedure di validazione, e se comp
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/signup_screen.png]]
+[[./screenshots/signup_screen.png]]
 #+LATEX: \clearpage
 
 ** RestoreScreen
@@ -793,7 +708,7 @@ Lanciata la procedura di restore, superate le procedure di validazione, e se com
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/restore_screen.png]]
+[[./screenshots/restore_screen.png]]
 #+LATEX: \clearpage
 
 ** VerifyScreen
@@ -804,7 +719,7 @@ Acconsente all'utente di effettuare il logout oppure di richeidere l'invio di un
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/verify_screen.png]]
+[[./screenshots/verify_screen.png]]
 #+LATEX: \clearpage
 
 ** HomeScreen
@@ -815,7 +730,7 @@ Permette all'utente di aprire una singola sessione e consultarla tramite lo Stat
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/home_screen.png]]
+[[./screenshots/home_screen.png]]
 #+LATEX: \clearpage
 
 *** StatisticsDialog
@@ -826,7 +741,7 @@ Verra' lanciata una procedura per l'eliminazione della stessa tramite gli usecas
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/home_dialog.png]]
+[[./screenshots/home_dialog.png]]
 #+LATEX: \clearpage
 
 ** ToMScreen
@@ -840,7 +755,7 @@ Nel caso non siano state fornite i permessi di geolocalizzazione, viene mostrato
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/tom_screen.png]]
+[[./screenshots/tom_screen.png]]
 #+LATEX: \clearpage
 
 *** SaveDialog
@@ -854,7 +769,7 @@ Annullando l'operazione il dialog verra' chiuso.
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/tom_dialog.png]]
+[[./screenshots/tom_dialog.png]]
 #+LATEX: \clearpage
 
 *** PermissionDialog
@@ -864,7 +779,7 @@ Questo dialog permette all'utente di accettare i permessi di geolocalizzazione.
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/permission_dialog.png]]
+[[./screenshots/permission_dialog.png]]
 #+LATEX: \clearpage
 
 ** ProfileScreen
@@ -875,7 +790,7 @@ Per evidenziare le prestazioni, viene mostrato un grafico ordinato per timestamp
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/profile_screen.png]]
+[[./screenshots/profile_screen.png]]
 #+LATEX: \clearpage
 
 ** SettingsScreen
@@ -889,7 +804,7 @@ E' possibile aprire lo EditProfileDialog.
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/settings_screen.png]]
+[[./screenshots/settings_screen.png]]
 #+LATEX: \clearpage
 
 *** EditProfileDialog
@@ -900,7 +815,7 @@ Cliccandolo, verra' lanciata la procedura di restore, superate le procedure di v
 #+ATTR_ORG: :width 250
 #+ATTR_LATEX: :width 2.5in
 #+ATTR_HTML: :width 250
-[[./images/settings_dialog.png]]
+[[./screenshots/settings_dialog.png]]
 #+LATEX: \clearpage
 
 ** BottomBarScreen
