@@ -3,6 +3,9 @@
 
 * Introduzione
 
+Creato da Plebani Nicolo' [the-lone-developer] [844837]
+
+
 ** Cos'e' TrackOMatic?
 
 TrackOMatic e' un'applicazione che nasce con lo scopo di fornire all'utente
